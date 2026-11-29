@@ -41,3 +41,10 @@ export const arrayOfAll =
 
 export const mapTimes = <T>(count: number, fn: (i: number) => T): readonly T[] =>
 	Array.from({ length: count }, (_, i) => fn(i));
+
+export const filterFromArray = <T>(arr: readonly T[]) => {
+	const set: ReadonlySet<unknown> = new Set(arr);
+	return (item: unknown): item is T => set.has(item);
+};
+
+export const typedKeys = <T extends object>(obj: T) => Object.keys(obj) as (keyof T)[];

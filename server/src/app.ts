@@ -1,7 +1,7 @@
 import { CLIENT_DIST_DIR, STATIC_DIR } from "@repo/shared-node";
+import { APIErrorBase } from "@repo/shared";
 import express from "express";
 import { api } from "./api/index.ts";
-import { APIError } from "./errors.ts";
 
 export const app = express();
 
@@ -13,10 +13,13 @@ app.use(express.static(CLIENT_DIST_DIR));
 
 // default error handler; must be registered last and keep all four parameters
 app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  if (res.headersSent) {
-    next(err);
-    return;
-  }
-  if (err instanceof APIError) res.status(500).send({ type: "ERROR", message: err.message });
-  else res.status(500).send();
+	if (res.headersSent) {
+		next(err);
+		return;
+	}
+	if (err instanceof APIErrorBase)
+		res
+			.status(err.status)
+			.send({ type: "ERROR", message: err.message, subtype: err.subtype, data: err.data });
+	else res.status(500).send();
 });

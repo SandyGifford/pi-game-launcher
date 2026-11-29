@@ -1,31 +1,39 @@
-import { awaitTime, type Launchable, type LaunchableID, type WifiAccessPoint } from "@repo/shared";
+import {
+	awaitTime,
+	type BSSID,
+	type Launchable,
+	type LaunchableID,
+	type WifiAccessPoint,
+} from "@repo/shared";
 import { carryOutLaunchAction } from "./utils/carryOutLaunchAction.util";
+import { manageAPIErrors } from "./utils/api.utils";
 
 // launchables
 
-export const launch = async (id: LaunchableID): Promise<void> => {
+export const launch = manageAPIErrors(async (id: LaunchableID): Promise<void> => {
 	const action = await fetch(`/api/launchables/${id}/launch`, { method: "POST" }).then((r) =>
 		r.json()
 	);
 	carryOutLaunchAction(action);
-};
+});
 
-export const getLaunchables = async (): Promise<readonly Launchable[]> =>
-	fetch("/api/launchables").then((r) => r.json());
+export const getLaunchables = manageAPIErrors(async (): Promise<readonly Launchable[]> =>
+	fetch("/api/launchables").then((r) => r.json())
+);
 
 // system
 
-export const shutdown = async (): Promise<void> => {
+export const shutdown = manageAPIErrors(async (): Promise<void> => {
 	await fetch("/api/system/shutdown", { method: "POST" });
-};
+});
 
-export const restart = async (): Promise<void> => {
+export const restart = manageAPIErrors(async (): Promise<void> => {
 	await fetch("/api/system/restart", { method: "POST" });
-};
+});
 
 // system/update
 
-const waitForServer = async () => {
+const waitForServer = manageAPIErrors(async () => {
 	// give the server time to go down before polling for it to come back
 	await awaitTime(1000);
 	for (;;) {
@@ -36,18 +44,20 @@ const waitForServer = async () => {
 		}
 		await awaitTime(500);
 	}
-};
+});
 
-export const updateAndReload = async (): Promise<void> => {
+export const updateAndReload = manageAPIErrors(async (): Promise<void> => {
 	await fetch("/api/system/update", { method: "POST" });
 	await waitForServer();
 	location.reload();
-};
+});
 
-export const needsUpdate = async (): Promise<boolean> =>
-	fetch("/api/system/update/needs").then((r) => r.json());
+export const needsUpdate = manageAPIErrors(async (): Promise<boolean> =>
+	fetch("/api/system/update/needs").then((r) => r.json())
+);
 
 // system/wifi
 
-export const getWifiList = async (): Promise<readonly WifiAccessPoint[]> =>
-	fetch("/api/system/wifi/list").then((r) => r.json());
+export const getWifiList = manageAPIErrors(async (): Promise<readonly WifiAccessPoint[]> =>
+	fetch("/api/system/wifi/list").then((r) => r.json())
+);
