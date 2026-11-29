@@ -5,6 +5,17 @@ export const isSSID = (val: unknown): val is SSID => typeof val === "string";
 export const isWifiSecurity = (val: unknown): val is WifiSecurity => typeof val === "string";
 export const isBSSID = (val: unknown): val is BSSID =>
 	typeof val === "string" && /^(?:[0-9a-f]{2}:){5}[0-9a-f]{2}$/i.test(val);
+
+export const connectWifi = async (bssid: BSSID, password?: string): Promise<void> => {
+	await launchProcess("nmcli", [
+		"dev",
+		"wifi",
+		"connect",
+		bssid,
+		...(password === undefined ? [] : ["password", password]),
+	]);
+};
+
 const capSignal = (val: unknown): number => {
 	const num = (() => {
 		switch (typeof val) {
@@ -52,7 +63,7 @@ export const getWifiList = async (): Promise<readonly WifiAccessPoint[]> => {
 			// if the raw string indicated SOME sort of security, but we couldn't
 			// find a valid value in there, consider the AP invalid:  we're
 			// reporting a network without giving consumers enough data to connect
-			if (!!securityStr?.length && !security.length) return;
+			if (securityStr && !security.length) return;
 
 			const hidden = ssid === "";
 			const signal = capSignal(signalStr);

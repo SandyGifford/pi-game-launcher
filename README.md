@@ -8,6 +8,7 @@ A game and application launcher UI for the Raspberry Pi, served by a small Node 
 | ----------: | :---------------------------------------------------------------- |
 |     Node.js | v26 or newer, with npm; runs the server, startup, and build tools |
 |         Git | `startup` fetches and pulls updates                               |
+| NetworkManager | `nmcli` scans and connects to Wi-Fi networks; the server user needs permission to manage Wi-Fi |
 
 ## Packages
 

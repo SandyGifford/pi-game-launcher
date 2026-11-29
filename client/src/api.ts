@@ -61,3 +61,14 @@ export const needsUpdate = manageAPIErrors(async (): Promise<boolean> =>
 export const getWifiList = manageAPIErrors(async (): Promise<readonly WifiAccessPoint[]> =>
 	fetch("/api/system/wifi/list").then((r) => r.json())
 );
+
+export const connectWifi = manageAPIErrors(
+	async (bssid: BSSID, password?: string): Promise<void> => {
+		const response = await fetch("/api/system/wifi/connect", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ bssid, password }),
+		});
+		if (!response.ok) throw new Error("Unable to connect to the Wi-Fi network");
+	}
+);
