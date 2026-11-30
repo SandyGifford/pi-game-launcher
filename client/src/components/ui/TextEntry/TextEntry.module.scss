@@ -3,16 +3,27 @@
 .root {
 }
 
-.modalHeader {
-	background: transparent;
-}
-
 .modalContent {
 	background: transparent;
 	border: 0;
 	box-shadow: none;
+	display: flex;
+	flex-direction: column;
 }
 
 .modalBody {
 	padding: fn.spacing(4);
+	flex: 1 1 auto;
+	display: grid;
+	grid-template-columns: auto;
+	grid-template-rows: 1fr 1fr;
+	align-items: center;
+	justify-content: stretch;
+	height: 100%;
+}
+
+.keyboard {
+	max-width: 130vh;
+	width: 100%;
+	margin: auto;
 }

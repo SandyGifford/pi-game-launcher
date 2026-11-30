@@ -40,9 +40,9 @@ export const TextEntry = memo(
 			return (
 				<>
 					<TextInput
+						className={clsx("TextEntry", className, classes.root)}
 						ref={useMergedRef(extRef, intRef)}
 						size="xl"
-						className={clsx("TextEntry", className, classes.root)}
 						style={style}
 						data-autofocus
 						onChange={handleChange}
@@ -60,7 +60,12 @@ export const TextEntry = memo(
 						}
 						{...rest}
 					/>
-					<Keyboard components={{ key: KeyboardButton }} value={value} onChange={setValue} />
+					<Keyboard
+						className={classes.keyboard}
+						components={{ key: KeyboardButton }}
+						value={value}
+						onChange={setValue}
+					/>
 				</>
 			);
 		}
@@ -88,9 +93,7 @@ export const useTextEntry = (hookProps: UseTextEntryProps = {}) => {
 				body: classes.modalBody,
 				header: classes.modalHeader,
 			},
-			closeButtonProps: {
-				size: "xl",
-			},
+			withCloseButton: false,
 			fullScreen: true,
 			onClose: () => {
 				if (!submitted) {
