@@ -1,16 +1,18 @@
 import type { ComponentCreationType } from "#src/types/dom.types.ts";
-import {
-	IconArrowBarToRight,
-	IconArrowBigUp,
-	IconArrowBigUpLine,
-	IconBackspace,
-	IconCornerDownLeft,
-} from "@tabler/icons-react";
 import clsx from "clsx";
-import type { ComponentPropsWithoutRef, FC, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, FC } from "react";
 import { createElement, memo, useState } from "react";
 
 import classes from "./Keyboard.module.scss";
+import type {
+	KeyboardCaretIndexChangeHandler,
+	KeyboardChangeHandler,
+	KeyboardKey,
+	KeyboardModifiedValue,
+	KeyboardState,
+	KeyboardWidths,
+} from "./keybaord.types";
+import { KEYBOARD_DEFAULT_KEYS } from "./keyboard.consts";
 
 export type KeyboardProps = {
 	readonly className?: string;
@@ -26,172 +28,13 @@ export type KeyboardProps = {
 	readonly onCaretIndexChange?: KeyboardCaretIndexChangeHandler;
 };
 
-export type KeyboardWidths = number | "auto" | `${number}fr`;
-
-export type KeyboardState = { readonly shift: boolean; readonly capsLock: boolean };
-
-export type KeyboardModifiedValue = {
-	readonly value: string;
-	readonly caretIndex?: number;
-};
-
-export type KeyboardLabelFn = (state: KeyboardState) => ReactNode;
-export type KeyboardActiveFn = (state: KeyboardState) => boolean;
-export type KeyboardOutputFn = (state: KeyboardState) => string;
-export type KeyboardModifyValueFn = (
-	value: string,
-	caretIndex: number,
-	state: KeyboardState
-) => string | KeyboardModifiedValue;
-export type KeyboardModifyStateFn = (state: KeyboardState) => Partial<KeyboardState>;
-export type KeyboardChangeHandler = (value: string) => unknown;
-export type KeyboardCaretIndexChangeHandler = (index: number) => unknown;
-
-export type KeyboardKey = {
-	readonly type?: "key";
-	readonly widths?: KeyboardWidths;
-	readonly active?: KeyboardActiveFn;
-} & (
-	| {
-			readonly label: string;
-			readonly shiftLabel?: string;
-			readonly output?: never;
-			readonly modifyValue?: never;
-			readonly modifyState?: never;
-	  }
-	| {
-			readonly label: string | KeyboardLabelFn;
-			readonly shiftLabel?: string | KeyboardLabelFn;
-			readonly output: string | KeyboardOutputFn;
-			readonly modifyValue?: never;
-			readonly modifyState?: never;
-	  }
-	| {
-			readonly label: string | KeyboardLabelFn;
-			readonly shiftLabel?: string | KeyboardLabelFn;
-			readonly output?: never;
-			readonly modifyValue: KeyboardModifyValueFn;
-			readonly modifyState?: never;
-	  }
-	| {
-			readonly label: string | KeyboardLabelFn;
-			readonly shiftLabel?: string | KeyboardLabelFn;
-			readonly output?: never;
-			readonly modifyValue?: never;
-			readonly modifyState: KeyboardModifyStateFn;
-	  }
-);
-
-export type KeyboardSpacer = {
-	readonly type: "spacer";
-	readonly widths?: KeyboardWidths;
-};
-
 const getFlex = (widths: KeyboardWidths) =>
 	widths === "auto" ? "1 1 auto" : `0 0 ${typeof widths === "number" ? `${widths}em` : widths}`;
-
-const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-
-const DEFAULT_KEYS: readonly (KeyboardKey | "spacer" | KeyboardSpacer)[][] = [
-	[
-		{ label: "`", shiftLabel: "~" },
-		{ label: "1", shiftLabel: "!" },
-		{ label: "2", shiftLabel: "@" },
-		{ label: "3", shiftLabel: "#" },
-		{ label: "4", shiftLabel: "$" },
-		{ label: "5", shiftLabel: "%" },
-		{ label: "6", shiftLabel: "^" },
-		{ label: "7", shiftLabel: "&" },
-		{ label: "8", shiftLabel: "*" },
-		{ label: "9", shiftLabel: "(" },
-		{ label: "0", shiftLabel: ")" },
-		{ label: "-", shiftLabel: "_" },
-		{ label: "=", shiftLabel: "+" },
-		{
-			label: () => <IconBackspace stroke="0.1em" />,
-			widths: "auto",
-			modifyValue: (value, caretIndex) => {
-				if (caretIndex === 0) return value;
-
-				const grapheme = graphemeSegmenter.segment(value).containing(caretIndex - 1);
-				if (!grapheme) return value.slice(0, caretIndex - 1) + value.slice(caretIndex);
-
-				const newValue =
-					value.slice(0, grapheme.index) + value.slice(grapheme.index + grapheme.segment.length);
-
-				return caretIndex < grapheme.index + grapheme.segment.length
-					? { value: newValue, caretIndex: grapheme.index }
-					: newValue;
-			},
-		},
-	],
-	[
-		{ label: () => <IconArrowBarToRight stroke="0.1em" />, widths: "auto", output: "\t" },
-		{ label: "Q" },
-		{ label: "W" },
-		{ label: "E" },
-		{ label: "R" },
-		{ label: "T" },
-		{ label: "Y" },
-		{ label: "U" },
-		{ label: "I" },
-		{ label: "O" },
-		{ label: "P" },
-		{ label: "[", shiftLabel: "{" },
-		{ label: "]", shiftLabel: "}" },
-		{ label: "\\", shiftLabel: "|" },
-	],
-	[
-		{
-			label: () => <IconArrowBigUpLine stroke="0.1em" />,
-			widths: 2,
-			modifyState: (state) => ({ capsLock: !state.capsLock }),
-			active: ({ capsLock }) => capsLock,
-		},
-		{ label: "A" },
-		{ label: "S" },
-		{ label: "D" },
-		{ label: "F" },
-		{ label: "G" },
-		{ label: "H" },
-		{ label: "J" },
-		{ label: "K" },
-		{ label: "L" },
-		{ label: ";", shiftLabel: ":" },
-		{ label: "'", shiftLabel: '"' },
-		{ label: () => <IconCornerDownLeft stroke="0.1em" />, widths: "auto", output: "\n" },
-	],
-	[
-		{
-			label: () => <IconArrowBigUp stroke="0.1em" />,
-			widths: "auto",
-			modifyState: (state) => ({ shift: !state.shift }),
-			active: ({ shift }) => shift,
-		},
-		{ label: "Z" },
-		{ label: "X" },
-		{ label: "C" },
-		{ label: "V" },
-		{ label: "B" },
-		{ label: "N" },
-		{ label: "M" },
-		{ label: ",", shiftLabel: "<" },
-		{ label: ".", shiftLabel: ">" },
-		{ label: "/", shiftLabel: "?" },
-		{
-			label: () => <IconArrowBigUp stroke="0.1em" />,
-			widths: "auto",
-			modifyState: (state) => ({ shift: !state.shift }),
-			active: ({ shift }) => shift,
-		},
-	],
-	["spacer", { label: " ", widths: 8 }, "spacer"],
-];
 
 export const Keyboard: FC<KeyboardProps> = memo(
 	({
 		className,
-		keys = DEFAULT_KEYS,
+		keys = KEYBOARD_DEFAULT_KEYS,
 		components: {
 			root: rootComponent = "div",
 			row: rowComponent = "div",
