@@ -2,7 +2,7 @@ import { useRef, type DependencyList } from "react";
 import { useWindowHandler } from "./useWindowHandler.hook";
 
 export const useKeysDown = (
-	cb: (keysDown: { readonly [KEY in string]: true }) => unknown,
+	cb: (keysDown: { readonly [KEY in string]: true }, e: KeyboardEvent) => unknown,
 	dependencies: DependencyList
 ) => {
 	const keysDownRef = useRef<{ [KEY in string]: true }>({});
@@ -10,8 +10,9 @@ export const useKeysDown = (
 	useWindowHandler(
 		(e) => {
 			keysDownRef.current[e.key] = true;
-			cb({ ...keysDownRef.current });
+			cb({ ...keysDownRef.current }, e);
 		},
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 		dependencies,
 		"keydown"
 	);
