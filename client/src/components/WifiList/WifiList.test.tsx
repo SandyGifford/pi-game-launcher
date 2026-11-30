@@ -28,7 +28,7 @@ vi.mock("@tanstack/react-query", () => ({
 		],
 	}),
 }));
-vi.mock("../TextEntry/TextEntry", () => ({ useTextEntry: () => openPassword }));
+vi.mock("../ui/TextEntry/TextEntry", () => ({ useTextEntry: () => openPassword }));
 vi.mock("../animated-list/components/AnimatedList/AnimatedList", () => ({
 	AnimatedList: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));

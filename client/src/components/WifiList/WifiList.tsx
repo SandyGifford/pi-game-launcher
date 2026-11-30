@@ -9,7 +9,7 @@ import { AnimatedListItem } from "../animated-list/components/AnimatedListItem/A
 import { Signal } from "../Signal/Signal";
 import { IconLock } from "@tabler/icons-react";
 import classes from "./WifiList.module.scss";
-import { useTextEntry } from "../TextEntry/TextEntry";
+import { useTextEntry } from "../ui/TextEntry/TextEntry";
 
 export type WifiListProps = {
 	readonly className?: string;
