@@ -119,5 +119,5 @@ const _moveFocus = (
 	}
 };
 
-export const moveFocus = (vec: Vec2, container: HTMLElementType | undefined) =>
-	_moveFocus(vec, new Map(), container);
+export const moveFocus = (vec: Vec2, container: HTMLElementType | undefined, e?: KeyboardEvent) =>
+	_moveFocus(vec, new Map(), container, e);
