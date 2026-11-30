@@ -1,12 +1,13 @@
+import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
+import { Keyboard } from "#src/components/Keyboard/Keyboard.tsx";
+import { KeyboardButton } from "#src/components/KeyboardButton/KeyboardButton.tsx";
 import { ActionIcon, Group, TextInput, type TextInputProps } from "@mantine/core";
 import { useMergedRef } from "@mantine/hooks";
 import { useModals } from "@mantine/modals";
-import { IconCheck } from "@tabler/icons-react";
-import { IconX } from "@tabler/icons-react";
+import { IconCheck, IconX } from "@tabler/icons-react";
 import clsx from "clsx";
 import type { ChangeEventHandler, ReactElement, Ref } from "react";
 import { forwardRef, memo, useRef, useState } from "react";
-import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
 import classes from "./TextEntry.module.scss";
 
 export type TextEntryCompleteHandler = (value: string) => unknown;
@@ -59,6 +60,7 @@ export const TextEntry = memo(
 						}
 						{...rest}
 					/>
+					<Keyboard components={{ key: KeyboardButton }} value={value} onChange={setValue} />
 				</>
 			);
 		}

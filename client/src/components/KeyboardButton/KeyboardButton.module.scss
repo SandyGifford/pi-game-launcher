@@ -1,0 +1,10 @@
+@use "@styles/fn.scss";
+
+.root {
+	--button-interaction-scale: 1;
+	font-size: inherit;
+	padding: 0;
+	height: 1em;
+  min-height: 0 !important;
+	border-radius: 0.25em;
+}
