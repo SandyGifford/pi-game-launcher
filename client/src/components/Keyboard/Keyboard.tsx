@@ -61,7 +61,9 @@ export const Keyboard: FC<KeyboardProps> = memo(
 
 		const insertAtCaret = (insert: string) =>
 			handleChange(
-				insert.slice(0, caretIndex) + value + insert.slice(caretIndex),
+				value.slice(0, caretIndex ?? value.length) +
+					insert +
+					value.slice(caretIndex ?? value.length),
 				caretIndex === undefined ? undefined : caretIndex + insert.length
 			);
 
