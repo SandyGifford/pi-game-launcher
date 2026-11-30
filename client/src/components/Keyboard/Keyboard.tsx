@@ -1,11 +1,10 @@
-import { useCallbackStable } from "#src/hooks/useCallbackStable.hook.ts";
 import type { ComponentCreationType } from "#src/types/dom.types.ts";
 import {
-	IconArrowBarToRight,
-	IconArrowBigUp,
-	IconArrowBigUpLine,
-	IconBackspace,
-	IconCornerDownLeft,
+  IconArrowBarToRight,
+  IconArrowBigUp,
+  IconArrowBigUpLine,
+  IconBackspace,
+  IconCornerDownLeft,
 } from "@tabler/icons-react";
 import clsx from "clsx";
 import type { ComponentPropsWithoutRef, FC, ReactNode } from "react";
@@ -109,7 +108,8 @@ const DEFAULT_KEYS: readonly (KeyboardKey | "spacer" | KeyboardSpacer)[][] = [
 		{
 			label: () => <IconBackspace stroke="0.1em" />,
 			widths: "auto",
-			modifyValue: (value, caretIndex) => value.slice(0, caretIndex - 1) + value.slice(caretIndex),
+			modifyValue: (value, caretIndex) =>
+				caretIndex === 0 ? value : value.slice(0, caretIndex - 1) + value.slice(caretIndex),
 		},
 	],
 	[
@@ -190,24 +190,24 @@ export const Keyboard: FC<KeyboardProps> = memo(
 		onCaretIndexChange,
 	}) => {
 		const [state, _setState] = useState<KeyboardState>({ shift: false, capsLock: false });
-		const setState = useCallbackStable((state: Partial<KeyboardState>) =>
+		const setState = (state: Partial<KeyboardState>) =>
 			_setState((current) => ({
 				...current,
 				...state,
-				...(state.capsLock !== undefined ? { shift: state.capsLock } : {}),
 				...(state.shift === false ? { capsLock: false } : {}),
-			}))
-		);
+			}));
 
-		const handleCaretIndexChange = useCallbackStable((index: number) => {
-			onCaretIndexChange?.(index);
-		});
-
-		const handleChange = useCallbackStable((value: string, caretIndex: number = value.length) => {
+		const handleChange = (value: string, caretIndex: number = value.length) => {
 			onChange?.(value);
-			handleCaretIndexChange(caretIndex);
+			onCaretIndexChange?.(Math.max(Math.min(caretIndex, value.length), 0));
 			if (state.shift && !state.capsLock) setState({ shift: false });
-		});
+		};
+
+		const insertAtCaret = (insert: string) =>
+			handleChange(
+				value.slice(0, caretIndex) + value + value.slice(caretIndex),
+				caretIndex === undefined ? undefined : caretIndex + insert.length
+			);
 
 		return createElement(
 			rootComponent,
@@ -259,35 +259,27 @@ export const Keyboard: FC<KeyboardProps> = memo(
 								style: {
 									"--Keyboard--key-flex": getFlex(widths),
 								},
+                type: "button",
 								onClick: () => {
-									if (output !== undefined) {
-										const resolvedOutput = typeof output === "string" ? output : output(state);
-										handleChange(
-											value + resolvedOutput,
-											caretIndex !== undefined ? caretIndex + resolvedOutput.length : undefined
-										);
-									} else if (modifyValue) {
-										const resolvedValue = modifyValue(
-											value,
-											caretIndex === undefined ? value.length : caretIndex,
-											state
-										);
+									if (output !== undefined)
+										insertAtCaret(typeof output === "string" ? output : output(state));
+									else if (modifyValue) {
+										const workingIndex = caretIndex === undefined ? value.length : caretIndex;
+										const resolvedValue = modifyValue(value, workingIndex, state);
+
 										const resolvedValueObj: KeyboardModifiedValue =
 											typeof resolvedValue === "string" ? { value: resolvedValue } : resolvedValue;
-										handleChange(resolvedValueObj.value, resolvedValueObj.caretIndex);
+
+										handleChange(
+											resolvedValueObj.value,
+											workingIndex + (value.length - resolvedValueObj.value.length)
+										);
 									} else if (modifyState) setState(modifyState(state));
-									else if (state.shift) {
-										const shiftValue =
-											shiftLabel !== undefined ? shiftLabel.toUpperCase() : label.toUpperCase();
-										handleChange(
-											value + shiftValue,
-											caretIndex !== undefined ? caretIndex + shiftValue.length : undefined
+									else if (state.shift)
+										insertAtCaret(
+											shiftLabel !== undefined ? shiftLabel.toUpperCase() : label.toUpperCase()
 										);
-									} else
-										handleChange(
-											value + label.toLowerCase(),
-											caretIndex !== undefined ? caretIndex + label.length : undefined
-										);
+									else insertAtCaret(label.toLowerCase());
 								},
 							},
 							<span className={classes.key__content}>
