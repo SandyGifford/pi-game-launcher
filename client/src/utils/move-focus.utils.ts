@@ -2,14 +2,32 @@ export type Vec2 = { readonly x: number; readonly y: number };
 
 const AXIS_DEADZONE = 5;
 
+const FOCUSABLE_SELECTORS = ["button", "input", "textArea"] as const satisfies readonly string[];
+
+type HTMLElementType = HTMLElement | HTMLElementTagNameMap[keyof HTMLElementTagNameMap];
+type HTMLElementWithSelectionType = Extract<
+	HTMLElementType,
+	{ readonly selectionStart: number | null }
+>;
+
+const isFocusable = (element: unknown): element is HTMLElementType =>
+	element instanceof HTMLElement && FOCUSABLE_SELECTORS.some((sel) => element.matches(sel));
+const isSelectable = (element: unknown): element is HTMLElementWithSelectionType =>
+	element instanceof HTMLElement &&
+	"selectionStart" in element &&
+	(element.selectionStart === null || typeof element.selectionStart === "number");
+
+type DOMEdge = Extract<keyof DOMRect, "top" | "left" | "right" | "bottom">;
+
 const _moveFocus = (
 	{ x, y }: Vec2,
-	cached: Map<HTMLElement, DOMRect>,
-	container: HTMLElement | undefined
+	cached: Map<HTMLElementType, DOMRect>,
+	container: HTMLElementType | undefined,
+	e?: KeyboardEvent
 ) => {
 	if (!container) return;
 
-	const getRect = (el: HTMLElement): DOMRect => {
+	const getRect = (el: HTMLElementType): DOMRect => {
 		if (cached.has(el)) return cached.get(el)!;
 		const rect = el.getBoundingClientRect();
 		cached.set(el, rect);
@@ -17,17 +35,19 @@ const _moveFocus = (
 	};
 
 	const viewRect = getRect(container);
-	const active =
-		document.activeElement instanceof HTMLButtonElement &&
-		container.contains(document.activeElement)
+	const active: HTMLElementType | undefined =
+		isFocusable(document.activeElement) && container.contains(document.activeElement)
 			? document.activeElement
 			: undefined;
-	const btns = [...container.querySelectorAll("button:not(:disabled):not([data-disabled])")];
+	const els = [
+		...container.querySelectorAll(
+			FOCUSABLE_SELECTORS.map(
+				(sel) => `${sel}:not(:disabled,[data-disabled],[inert],[inert] *)`
+			).join(",")
+		),
+	];
 
 	const fromRect = active && getRect(active);
-
-	type DOMEdge = Extract<keyof DOMRect, "top" | "left" | "right" | "bottom">;
-
 	const focusBestEl = (
 		direction: number,
 		axisStartProp: DOMEdge,
@@ -35,7 +55,7 @@ const _moveFocus = (
 		crossStartProp: DOMEdge,
 		crossEndProp: DOMEdge
 	) => {
-		let bestEl: HTMLButtonElement | undefined;
+		let bestEl: HTMLElementType | undefined;
 
 		const dir = direction / Math.abs(direction);
 		const initCrossStart = fromRect?.[crossStartProp] ?? viewRect[crossStartProp];
@@ -48,10 +68,10 @@ const _moveFocus = (
 		let bestCrossDist = 0;
 		let bestCrossOverlaps = false;
 
-		btns.forEach((btn) => {
-			if (!(btn instanceof HTMLButtonElement) || btn === active) return;
+		els.forEach((el) => {
+			if (!isFocusable(el) || el === active) return;
 
-			const rect = getRect(btn);
+			const rect = getRect(el);
 
 			const crossStart = rect[crossStartProp];
 			const crossEnd = rect[crossEndProp];
@@ -68,10 +88,9 @@ const _moveFocus = (
 				!bestEl ||
 				(crossOverlaps && !bestCrossOverlaps) ||
 				(crossOverlaps === bestCrossOverlaps &&
-					(axisDist < bestAxisDist ||
-						(axisDist === bestAxisDist && crossDist < bestCrossDist)))
+					(axisDist < bestAxisDist || (axisDist === bestAxisDist && crossDist < bestCrossDist)))
 			) {
-				bestEl = btn;
+				bestEl = el;
 				bestAxisDist = axisDist;
 				bestCrossDist = crossDist;
 				bestCrossOverlaps = crossOverlaps;
@@ -84,6 +103,15 @@ const _moveFocus = (
 	};
 
 	if (x) {
+		if (isSelectable(active)) {
+			const isCollapsed = active.selectionStart === active.selectionEnd;
+			const isAtStart = isCollapsed && active.selectionStart === 0;
+			const isAtEnd = isCollapsed && active.selectionStart === active.value.length;
+
+			if (!((isAtStart && x <= 0) || (isAtEnd && x >= 0))) return;
+		}
+
+		e?.preventDefault();
 		focusBestEl(x, "left", "right", "top", "bottom");
 		if (y) _moveFocus({ x: 0, y }, cached, container);
 	} else if (y) {
@@ -91,5 +119,5 @@ const _moveFocus = (
 	}
 };
 
-export const moveFocus = (vec: Vec2, container: HTMLElement | undefined) =>
+export const moveFocus = (vec: Vec2, container: HTMLElementType | undefined) =>
 	_moveFocus(vec, new Map(), container);
