@@ -1,22 +1,27 @@
 @use "@styles/fn.scss";
 
 .root {
+	--Keyboard--key-size: 6cqi;
+	--Keyboard--key-gap: 1cqi;
+	container-type: inline-size;
+}
+
+.keyboard {
 	display: flex;
 	flex-direction: column;
-	gap: 0.25em;
+	gap: var(--Keyboard--key-gap);
 
-	font-size: 50px;
-	width: 18em;
+	width: 100cqi;
 }
 
 .row {
 	display: flex;
-	gap: 0.25em;
+	gap: var(--Keyboard--key-gap);
 }
 
 .key {
 	position: relative;
-	height: 1em;
+	height: var(--Keyboard--key-size);
 	flex: var(--Keyboard--key-flex);
 	overflow: hidden;
 
@@ -25,15 +30,15 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 0.01em;
+		gap: 0.5cqi;
 	}
 
 	&__active {
 		position: absolute;
-		top: 0.1em;
-		left: 0.1em;
-		width: 0.1em;
-		height: 0.1em;
+		top: 1cqi;
+		left: 1cqi;
+		width: 1cqi;
+		height: 1cqi;
 		border-radius: 50%;
 		background-color: rgba(black, 0.5);
 
@@ -43,24 +48,24 @@
 	}
 
 	&__label {
-		font-size: 0.25em;
+		font-size: 1.75cqi;
 		display: flex;
 		align-items: center;
 
 		&--shift {
-			font-size: 0.2em;
+			font-size: 1.25cqi;
 			font-style: italic;
 			opacity: 0.5;
 		}
 
 		& > svg {
-			width: 3em;
-      height: 3em;
+			width: 2cqi;
+			height: 2cqi;
 		}
 	}
 }
 
 .spacer {
-	height: 1em;
+	height: var(--Keyboard--key-size);
 	flex: var(--Keyboard--spacer-flex);
 }

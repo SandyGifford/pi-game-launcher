@@ -18,8 +18,6 @@ export type KeyboardProps = {
 	readonly className?: string;
 	readonly keys?: readonly (KeyboardKey | "spacer")[][];
 	readonly components?: {
-		readonly root?: ComponentCreationType<ComponentPropsWithoutRef<"div">>;
-		readonly row?: ComponentCreationType<ComponentPropsWithoutRef<"div">>;
 		readonly key?: ComponentCreationType<ComponentPropsWithoutRef<"button">>;
 	};
 	readonly value: string;
@@ -29,17 +27,15 @@ export type KeyboardProps = {
 };
 
 const getFlex = (widths: KeyboardWidths) =>
-	widths === "auto" ? "1 1 auto" : `0 0 ${typeof widths === "number" ? `${widths}em` : widths}`;
+	widths === "auto"
+		? "1 1 auto"
+		: `0 0 ${typeof widths === "number" ? `calc(${widths} * var(--Keyboard--key-size))` : widths}`;
 
 export const Keyboard: FC<KeyboardProps> = memo(
 	({
 		className,
 		keys = KEYBOARD_DEFAULT_KEYS,
-		components: {
-			root: rootComponent = "div",
-			row: rowComponent = "div",
-			key: keyComponent = "button",
-		} = {},
+		components: { key: keyComponent = "button" } = {},
 		value,
 		onChange,
 		caretIndex,
@@ -67,100 +63,102 @@ export const Keyboard: FC<KeyboardProps> = memo(
 				caretIndex === undefined ? undefined : caretIndex + insert.length
 			);
 
-		return createElement(
-			rootComponent,
-			{
-				className: clsx(
+		return (
+			<div
+				className={clsx(
 					"Keyboard",
 					className,
 					classes.root,
 					!!state.shift && classes["root--shift"]
-				),
-			},
-			keys.map((row, r) =>
-				createElement(
-					rowComponent,
-					{ className: classes.row, key: r },
-					row.map((kKey, k) => {
-						if (kKey === "spacer" || ("type" in kKey && kKey.type === "spacer")) {
-							const widths = kKey === "spacer" ? "auto" : kKey.widths || "auto";
+				)}
+			>
+				<div className={classes.keyboard}>
+					{keys.map((row, r) => (
+						<div key={r} className={classes.row}>
+							{row.map((kKey, k) => {
+								if (kKey === "spacer" || ("type" in kKey && kKey.type === "spacer")) {
+									const widths = kKey === "spacer" ? "auto" : kKey.widths || "auto";
 
-							return (
-								<span
-									key={k}
-									className={classes.spacer}
-									style={{
-										"--Keyboard--spacer-flex": getFlex(widths),
-									}}
-								/>
-							);
-						}
-						const {
-							label,
-							shiftLabel,
-							widths = 1,
-							active,
-							output,
-							modifyValue,
-							modifyState,
-						} = kKey;
+									return (
+										<span
+											key={k}
+											className={classes.spacer}
+											style={{
+												"--Keyboard--spacer-flex": getFlex(widths),
+											}}
+										/>
+									);
+								}
+								const {
+									label,
+									shiftLabel,
+									widths = 1,
+									active,
+									output,
+									modifyValue,
+									modifyState,
+								} = kKey;
 
-						const resolvedLabel = typeof label === "string" ? label : label(state);
-						const resolvedShiftLabel =
-							typeof shiftLabel === "string" ? shiftLabel : shiftLabel?.(state);
+								const resolvedLabel = typeof label === "string" ? label : label(state);
+								const resolvedShiftLabel =
+									typeof shiftLabel === "string" ? shiftLabel : shiftLabel?.(state);
 
-						return createElement(
-							keyComponent,
-							{
-								key: k,
-								className: classes.key,
-								style: {
-									"--Keyboard--key-flex": getFlex(widths),
-								},
-								type: "button",
-								onClick: () => {
-									if (output !== undefined)
-										insertAtCaret(typeof output === "string" ? output : output(state));
-									else if (modifyValue) {
-										const workingIndex = caretIndex === undefined ? value.length : caretIndex;
-										const resolvedValue = modifyValue(value, workingIndex, state);
+								return createElement(
+									keyComponent,
+									{
+										key: k,
+										className: classes.key,
+										style: {
+											"--Keyboard--key-flex": getFlex(widths),
+										},
+										type: "button",
+										onClick: () => {
+											if (output !== undefined)
+												insertAtCaret(typeof output === "string" ? output : output(state));
+											else if (modifyValue) {
+												const workingIndex = caretIndex === undefined ? value.length : caretIndex;
+												const resolvedValue = modifyValue(value, workingIndex, state);
 
-										const resolvedValueObj: KeyboardModifiedValue =
-											typeof resolvedValue === "string" ? { value: resolvedValue } : resolvedValue;
+												const resolvedValueObj: KeyboardModifiedValue =
+													typeof resolvedValue === "string"
+														? { value: resolvedValue }
+														: resolvedValue;
 
-										handleChange(
-											resolvedValueObj.value,
-											resolvedValueObj.caretIndex ??
-												workingIndex + (resolvedValueObj.value.length - value.length)
-										);
-									} else if (modifyState) setState(modifyState(state));
-									else if (state.shift)
-										insertAtCaret(
-											shiftLabel !== undefined ? shiftLabel.toUpperCase() : label.toUpperCase()
-										);
-									else insertAtCaret(label.toLowerCase());
-								},
-							},
-							<span className={classes.key__content}>
-								{resolvedShiftLabel !== undefined && (
-									<span className={clsx(classes.key__label, classes["key__label--shift"])}>
-										{resolvedShiftLabel}
-									</span>
-								)}
-								<span className={classes.key__label}>{resolvedLabel}</span>
-								{active && (
-									<span
-										className={clsx(
-											classes.key__active,
-											active?.(state) && classes["key__active--on"]
+												handleChange(
+													resolvedValueObj.value,
+													resolvedValueObj.caretIndex ??
+														workingIndex + (resolvedValueObj.value.length - value.length)
+												);
+											} else if (modifyState) setState(modifyState(state));
+											else if (state.shift)
+												insertAtCaret(
+													shiftLabel !== undefined ? shiftLabel.toUpperCase() : label.toUpperCase()
+												);
+											else insertAtCaret(label.toLowerCase());
+										},
+									},
+									<span className={classes.key__content}>
+										{resolvedShiftLabel !== undefined && (
+											<span className={clsx(classes.key__label, classes["key__label--shift"])}>
+												{resolvedShiftLabel}
+											</span>
 										)}
-									/>
-								)}
-							</span>
-						);
-					})
-				)
-			)
+										<span className={classes.key__label}>{resolvedLabel}</span>
+										{active && (
+											<span
+												className={clsx(
+													classes.key__active,
+													active?.(state) && classes["key__active--on"]
+												)}
+											/>
+										)}
+									</span>
+								);
+							})}
+						</div>
+					))}
+				</div>
+			</div>
 		);
 	}
 );
