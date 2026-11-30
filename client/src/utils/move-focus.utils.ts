@@ -1,8 +1,13 @@
-export type Vec2 = { readonly x: number; readonly y: number };
+import type { Vec2 } from "#types/vec2.types.ts";
 
 const AXIS_DEADZONE = 5;
 
-const FOCUSABLE_SELECTORS = ["button", "input", "textArea"] as const satisfies readonly string[];
+const FOCUSABLE_SELECTORS = [
+	"button",
+	"input",
+	"textArea",
+	"[contenteditable]",
+] as const satisfies readonly string[];
 
 type HTMLElementType = HTMLElement | HTMLElementTagNameMap[keyof HTMLElementTagNameMap];
 type HTMLElementWithSelectionType = Extract<
@@ -103,12 +108,23 @@ const _moveFocus = (
 	};
 
 	if (x) {
-		if (isSelectable(active)) {
-			const isCollapsed = active.selectionStart === active.selectionEnd;
-			const isAtStart = isCollapsed && active.selectionStart === 0;
-			const isAtEnd = isCollapsed && active.selectionStart === active.value.length;
+		const shouldMoveToNextElement = (text: string, start: number | null, end: number | null) => {
+			if (start === null || end === null) return true;
+			const isCollapsed = start === end;
+			const isAtStart = isCollapsed && start === 0;
+			const isAtEnd = isCollapsed && start === text.length;
 
-			if (!((isAtStart && x <= 0) || (isAtEnd && x >= 0))) return;
+			return (isAtStart && x <= 0) || (isAtEnd && x >= 0);
+		};
+
+		if (isSelectable(active)) {
+			if (!shouldMoveToNextElement(active.value, active.selectionStart, active.selectionEnd))
+				return;
+		} else if (active?.contentEditable) {
+			const sel = window.getSelection();
+			if (sel && active.contains(sel.focusNode) && sel.focusNode === sel.anchorNode) {
+				if (!shouldMoveToNextElement(active.textContent, sel.anchorOffset, sel.focusOffset)) return;
+			}
 		}
 
 		e?.preventDefault();
