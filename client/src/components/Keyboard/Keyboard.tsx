@@ -90,6 +90,8 @@ export type KeyboardSpacer = {
 const getFlex = (widths: KeyboardWidths) =>
 	widths === "auto" ? "1 1 auto" : `0 0 ${typeof widths === "number" ? `${widths}em` : widths}`;
 
+const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
 const DEFAULT_KEYS: readonly (KeyboardKey | "spacer" | KeyboardSpacer)[][] = [
 	[
 		{ label: "`", shiftLabel: "~" },
@@ -108,8 +110,19 @@ const DEFAULT_KEYS: readonly (KeyboardKey | "spacer" | KeyboardSpacer)[][] = [
 		{
 			label: () => <IconBackspace stroke="0.1em" />,
 			widths: "auto",
-			modifyValue: (value, caretIndex) =>
-				caretIndex === 0 ? value : value.slice(0, caretIndex - 1) + value.slice(caretIndex),
+			modifyValue: (value, caretIndex) => {
+				if (caretIndex === 0) return value;
+
+				const grapheme = graphemeSegmenter.segment(value).containing(caretIndex - 1);
+				if (!grapheme) return value.slice(0, caretIndex - 1) + value.slice(caretIndex);
+
+				const newValue =
+					value.slice(0, grapheme.index) + value.slice(grapheme.index + grapheme.segment.length);
+
+				return caretIndex < grapheme.index + grapheme.segment.length
+					? { value: newValue, caretIndex: grapheme.index }
+					: newValue;
+			},
 		},
 	],
 	[
@@ -272,7 +285,8 @@ export const Keyboard: FC<KeyboardProps> = memo(
 
 										handleChange(
 											resolvedValueObj.value,
-											workingIndex + (value.length - resolvedValueObj.value.length)
+											resolvedValueObj.caretIndex ??
+												workingIndex + (resolvedValueObj.value.length - value.length)
 										);
 									} else if (modifyState) setState(modifyState(state));
 									else if (state.shift)
