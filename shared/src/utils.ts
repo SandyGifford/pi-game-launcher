@@ -1,6 +1,6 @@
 import type { IsUnion } from "type-fest";
 import { PRIMITIVE_META } from "./consts.ts";
-import type { PrimitiveType, PrimitiveTypeMap } from "./types.ts";
+import type { PrimitiveType, PrimitiveTypeMap } from "#types";
 
 export const parseToPrimitive = <TYPE extends PrimitiveType>(
 	value: string,

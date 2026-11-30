@@ -10,7 +10,7 @@ vi.mock("@repo/shared-node", async (importOriginal) => ({
 	connectWifi,
 }));
 
-import { app } from "../../app.ts";
+import { app } from "#src/app.ts";
 
 let server: Server;
 let url: string;

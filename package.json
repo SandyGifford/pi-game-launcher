@@ -25,7 +25,7 @@
     "pm2:save": "pm2 save",
     "pm2:resurrect": "pm2 resurrect",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
+    "test": "vitest run scripts/import-boundaries.test.js && npm run test --workspaces --if-present",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write '**/*.{js,jsx,ts,tsx,json,md,scss}'"

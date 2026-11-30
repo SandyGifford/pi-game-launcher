@@ -1,5 +1,5 @@
-@use "../fn.scss";
-@use "../mi.scss";
+@use "@styles/fn.scss";
+@use "@styles/mi.scss";
 
 @include mi.theme-property(--button-bg-dark) {
 	syntax: "<color>";

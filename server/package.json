@@ -4,6 +4,12 @@
   "description": "Express server",
   "private": true,
   "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#api/*": "./src/api/*",
+    "#types": "./src/types.ts",
+    "#utils": "./src/utils.ts"
+  },
   "engines": {
     "node": ">=26"
   },

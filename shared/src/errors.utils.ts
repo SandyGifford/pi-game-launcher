@@ -6,7 +6,7 @@ import type {
 	APIErrorMeta,
 	APIErrorType,
 } from "./errors.types.ts";
-import { filterFromArray, typedKeys } from "./utils.ts";
+import { filterFromArray, typedKeys } from "#utils";
 
 export const getAPIErrorMeta = <TYPE extends APIErrorType>(type: TYPE): APIErrorMeta<TYPE> =>
 	API_ERROR_META[type];

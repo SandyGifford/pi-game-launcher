@@ -34,7 +34,7 @@ it("cascades gamepad values and stops polling after the last unsubscribe", async
 	vi.stubGlobal("requestAnimationFrame", requestFrame);
 	vi.stubGlobal("cancelAnimationFrame", cancelFrame);
 
-	const gamepadUtils = await import("./gamepad.utils");
+	const gamepadUtils = await import("#utils/gamepad.utils.ts");
 	const playerGamepad = gamepadUtils.gamepadByPlayerFamily(1);
 	const direction = gamepadUtils.allGamepadDirection;
 	const playerValues: (GamepadState | undefined)[] = [];

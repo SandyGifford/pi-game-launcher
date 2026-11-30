@@ -4,6 +4,16 @@
   "description": "React client",
   "private": true,
   "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#components/*": "./src/components/*",
+    "#contexts/*": "./src/contexts/*",
+    "#event-dispatcher/*": "./src/event-dispatcher/*",
+    "#hooks/*": "./src/hooks/*",
+    "#theme/*": "./src/theme/*",
+    "#types/*": "./src/types/*",
+    "#utils/*": "./src/utils/*"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",

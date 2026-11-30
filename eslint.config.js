@@ -1,30 +1,29 @@
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
+import path from "node:path";
+import { fileURLToPath, URL } from "node:url";
 
-// Relative imports must never reach across a workspace boundary; use @repo/ specifiers instead.
-const CROSS_PACKAGE_PATTERNS = [
-  "../**/client",
-  "../**/client/**",
-  "../**/server",
-  "../**/server/**",
-  "../**/shared",
-  "../**/shared/**",
-  "../**/shared-node",
-  "../**/shared-node/**",
-  "../**/startup",
-  "../**/startup/**",
-];
+const ROOT = fileURLToPath(new URL(".", import.meta.url));
+const ALIAS_PARENT_TRAVERSAL = /^(?:#[^/]*|@styles)(?:\/[^/]*)*\/(?:\.|%2e){2}(?:\/|$)/i;
+
+const staticImportValue = (source) => {
+  if (source?.type === "Literal") return source.value;
+  if (source?.type === "TemplateLiteral" && source.expressions.length === 0)
+    return source.quasis[0].value.cooked;
+};
 
 const restrict = (names, message) => ({
+  "boundaries/no-alias-parent-import": "error",
+  "boundaries/no-cross-workspace-import": "error",
   "no-restricted-imports": [
     "error",
     {
       paths: names.map((name) => ({ name, message })),
       patterns: [
         {
-          group: CROSS_PACKAGE_PATTERNS,
-          message: "Do not import across workspace boundaries; use @repo/ specifiers.",
+          regex: ALIAS_PARENT_TRAVERSAL.source,
+          message: "Do not use parent traversal in package-local aliases.",
         },
         ...names.map((name) => ({ group: [`${name}/*`], message })),
       ],
@@ -35,6 +34,59 @@ const restrict = (names, message) => ({
 export default [
   {
     ignores: ["**/node_modules", "**/dist", "**/coverage"],
+  },
+
+  {
+    plugins: {
+      boundaries: {
+        rules: {
+          "no-cross-workspace-import": {
+            meta: {
+              type: "problem",
+              messages: { boundary: "Do not import across workspace boundaries; use @repo/ specifiers." },
+              schema: [],
+            },
+            create(context) {
+              const filename = context.filename;
+              const workspace = path.relative(ROOT, filename).split(path.sep)[0];
+              const workspaceRoot = path.join(ROOT, workspace);
+              const check = (source) => {
+                const value = staticImportValue(source);
+                if (typeof value !== "string" || (!value.startsWith("./") && !value.startsWith("../")))
+                  return;
+                const target = path.resolve(path.dirname(filename), value);
+                const relative = path.relative(workspaceRoot, target);
+                if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative))
+                  context.report({ node: source, messageId: "boundary" });
+              };
+              return {
+                ImportDeclaration: (node) => check(node.source),
+                ExportNamedDeclaration: (node) => check(node.source),
+                ExportAllDeclaration: (node) => check(node.source),
+                ImportExpression: (node) => check(node.source),
+              };
+            },
+          },
+          "no-alias-parent-import": {
+            meta: {
+              type: "problem",
+              messages: { traversal: "Do not use parent traversal in package-local aliases." },
+              schema: [],
+            },
+            create(context) {
+              return {
+                ImportExpression(node) {
+                  const source = node.source;
+                  const value = staticImportValue(source);
+                  if (typeof value === "string" && ALIAS_PARENT_TRAVERSAL.test(value))
+                    context.report({ node: source, messageId: "traversal" });
+                },
+              };
+            },
+          },
+        },
+      },
+    },
   },
 
   js.configs.recommended,

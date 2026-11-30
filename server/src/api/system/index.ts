@@ -1,5 +1,5 @@
 import express from "express";
-import { restart, shutdown } from "../../utils.ts";
+import { restart, shutdown } from "#utils";
 import { updateApi } from "./update.api.ts";
 import { wifiApi } from "./wifi.api.ts";
 

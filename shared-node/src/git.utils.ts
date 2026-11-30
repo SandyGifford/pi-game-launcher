@@ -1,4 +1,4 @@
-import { launchProcess } from "./utils.ts";
+import { launchProcess } from "#utils";
 
 export class GitError extends Error {}
 export class GitAheadError extends GitError {

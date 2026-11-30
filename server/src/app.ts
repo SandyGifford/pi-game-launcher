@@ -1,7 +1,7 @@
 import { CLIENT_DIST_DIR, STATIC_DIR } from "@repo/shared-node";
 import { APIErrorBase } from "@repo/shared";
 import express from "express";
-import { api } from "./api/index.ts";
+import { api } from "#api/index.ts";
 
 export const app = express();
 

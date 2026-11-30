@@ -4,6 +4,9 @@
   "description": "startup: updates and launch",
   "private": true,
   "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
   "engines": {
     "node": ">=26"
   },

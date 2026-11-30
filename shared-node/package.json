@@ -4,6 +4,10 @@
   "description": "Things sharable between node packages",
   "private": true,
   "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#utils": "./src/utils.ts"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
