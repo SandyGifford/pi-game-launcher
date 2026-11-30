@@ -2,8 +2,6 @@ import type { ComponentCreationType } from "#src/types/dom.types.ts";
 import clsx from "clsx";
 import type { ComponentPropsWithoutRef, FC } from "react";
 import { createElement, memo, useState } from "react";
-
-import classes from "./Keyboard.module.scss";
 import type {
 	KeyboardCaretIndexChangeHandler,
 	KeyboardChangeHandler,
@@ -13,6 +11,8 @@ import type {
 	KeyboardWidths,
 } from "./keybaord.types";
 import { KEYBOARD_DEFAULT_KEYS } from "./keyboard.consts";
+
+import classes from "./Keyboard.module.scss";
 
 export type KeyboardProps = {
 	readonly className?: string;
