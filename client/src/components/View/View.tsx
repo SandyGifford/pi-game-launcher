@@ -1,4 +1,5 @@
 import { ActionIcon } from "@mantine/core";
+import { useModals } from "@mantine/modals";
 import { IconArrowBigRight } from "@tabler/icons-react";
 import clsx from "clsx";
 import type { FC, ReactNode } from "react";
@@ -6,14 +7,14 @@ import { memo, useRef, useState } from "react";
 import { CSSTransition, type TransitionStatus } from "react-transition-group";
 import { useEventDispatcher } from "../../event-dispatcher/event-dispatcher.react";
 import { useCallbackStable } from "../../hooks/useCallbackStable.hook";
+import { useKeysDown } from "../../hooks/useKeysDown.hook";
 import { useWindowHandler } from "../../hooks/useWindowHandler.hook";
 import { allGamepadDirection } from "../../utils/gamepad.utils";
+import { moveFocus, type Vec2 } from "../../utils/move-focus.utils";
 import { resolveNestedTransitionStatuses } from "../../utils/transition.utils";
 import type { InjectableTransitionProps } from "../ui/TransitionInjector/TransitionInjector";
 import { ViewProvider } from "./View.ctx";
 import classes from "./View.module.scss";
-import { useKeysDown } from "../../hooks/useKeysDown.hook";
-import { moveFocus, type Vec2 } from "../../utils/move-focus.utils";
 
 export type ViewProps = InjectableTransitionProps & {
 	readonly className?: string;
@@ -29,18 +30,23 @@ export const View: FC<ViewProps> = memo(
 		const markViewAsReady = useCallbackStable(() => setIsReady(true));
 		useWindowHandler(() => setCurrentThinkingId(undefined), [], "focus");
 
-		const move = useCallbackStable((vec: Vec2) => {
-			const node = nodeRef.current;
-			if (!isPresent || !node || node.inert) return;
-			moveFocus(vec, node);
-		});
+		const { modals } = useModals();
+		const modalsOpen = !!modals.length;
+
+		const move = useCallbackStable((vec: Vec2, e?: KeyboardEvent) =>
+			moveFocus(vec, document.body, e)
+		);
+
 		useEventDispatcher(allGamepadDirection, move);
 		useKeysDown(
-			({ ArrowUp, ArrowDown, ArrowLeft, ArrowRight }) =>
-				move({
-					x: (ArrowRight ? 1 : 0) + (ArrowLeft ? -1 : 0),
-					y: (ArrowDown ? 1 : 0) + (ArrowUp ? -1 : 0),
-				}),
+			({ ArrowUp, ArrowDown, ArrowLeft, ArrowRight }, e) =>
+				move(
+					{
+						x: (ArrowRight ? 1 : 0) + (ArrowLeft ? -1 : 0),
+						y: (ArrowDown ? 1 : 0) + (ArrowUp ? -1 : 0),
+					},
+					e
+				),
 			[move]
 		);
 
@@ -85,7 +91,7 @@ export const View: FC<ViewProps> = memo(
 									<div
 										ref={nodeRef}
 										className={clsx("View", className, classes.root)}
-										inert={status !== "entered" || !isPresent}
+										inert={status !== "entered" || !isPresent || modalsOpen}
 									>
 										{children(status)}
 										{onBack && (
