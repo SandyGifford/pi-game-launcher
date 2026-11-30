@@ -11,6 +11,7 @@ import { renderView } from "../../utils/view.utils";
 import { View } from "../View/View";
 
 import classes from "./App.module.scss";
+import { ModalsProvider } from "@mantine/modals";
 
 export type AppProps = {
 	readonly className?: string;
@@ -39,17 +40,21 @@ export const App: FC<AppProps> = memo(({ className }) => {
 	}, []);
 
 	return (
-		<AppContext thinkWhile={thinkWhile} setView={setView}>
-			<div className={clsx("App", className, classes.root, thinking && classes["root--thinking"])}>
-				<TransitionGroup>
-					<View key={viewState.view} onBack={isMainView ? undefined : goBack}>
-						{(transitionStatus) =>
-							renderView(viewState.view, { transitionStatus }, ...viewState.args)
-						}
-					</View>
-				</TransitionGroup>
-			</div>
-		</AppContext>
+		<ModalsProvider>
+			<AppContext thinkWhile={thinkWhile} setView={setView}>
+				<div
+					className={clsx("App", className, classes.root, thinking && classes["root--thinking"])}
+				>
+					<TransitionGroup>
+						<View key={viewState.view} onBack={isMainView ? undefined : goBack}>
+							{(transitionStatus) =>
+								renderView(viewState.view, { transitionStatus }, ...viewState.args)
+							}
+						</View>
+					</TransitionGroup>
+				</div>
+			</AppContext>
+		</ModalsProvider>
 	);
 });
 

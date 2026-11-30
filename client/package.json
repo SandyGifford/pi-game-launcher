@@ -28,6 +28,7 @@
     "use-resize-observer": "^10.0.0",
     "vite": "^8.2.2",
     "@mantine/core": "^9.8.2",
-    "@mantine/hooks": "^9.8.2"
+    "@mantine/hooks": "^9.8.2",
+    "@mantine/modals": "^9.8.2"
   }
 }
