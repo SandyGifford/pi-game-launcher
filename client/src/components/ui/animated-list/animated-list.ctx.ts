@@ -1,5 +1,5 @@
 import { useResizeObserver } from "use-resize-observer";
-import { createQuickCtx } from "../../utils/createQuickCtx.utils";
+import { createQuickCtx } from "../../../utils/createQuickCtx.utils";
 
 export type AnimatedListCtxUseHeight = (key: string | undefined, height: number) => void;
 

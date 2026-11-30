@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { FC, ReactElement, ReactNode } from "react";
 import { Children, cloneElement, memo, useEffect, useMemo, useRef, useState } from "react";
-import { useCallbackStable } from "../../../../hooks/useCallbackStable.hook";
+import { useCallbackStable } from "../../../../../hooks/useCallbackStable.hook";
 import { AnimatedListProvider, type AnimatedListCtxUseHeight } from "../../animated-list.ctx";
 import {
 	isAnimatedListItemElement,
