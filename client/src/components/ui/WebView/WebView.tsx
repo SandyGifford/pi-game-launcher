@@ -2,7 +2,7 @@ import type { FC } from "react";
 import { memo } from "react";
 import classes from "./WebView.module.scss";
 import clsx from "clsx";
-import { useMarkViewAsReady } from "../../View/View.ctx";
+import { useMarkViewAsReady } from "#components/View/View.ctx.tsx";
 
 export type WebViewProps = {
 	readonly className?: string;

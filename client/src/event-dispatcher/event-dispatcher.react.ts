@@ -1,5 +1,5 @@
 import { useEffect, type DependencyList } from "react";
-import { useCallbackStable } from "../hooks/useCallbackStable.hook";
+import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
 import type { ReadonlyEventDispatcher } from "./event-dispatcher.types";
 
 export const useEventDispatcher = <T>(

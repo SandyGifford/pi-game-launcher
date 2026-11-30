@@ -1,5 +1,5 @@
-import type { SetView } from "../types/view.types";
-import { createQuickCtx } from "../utils/createQuickCtx.utils";
+import type { SetView } from "#types/view.types.ts";
+import { createQuickCtx } from "#utils/createQuickCtx.utils.tsx";
 
 export type AppContext = {
 	readonly thinkWhile: (fn: () => boolean) => Promise<boolean>;

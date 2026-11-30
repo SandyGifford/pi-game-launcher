@@ -2,7 +2,7 @@ import clsx from "clsx";
 import type { FC, ReactNode } from "react";
 import { useRef } from "react";
 import { CSSTransition } from "react-transition-group";
-import type { InjectableTransitionProps } from "../../../TransitionInjector/TransitionInjector";
+import type { InjectableTransitionProps } from "#components/ui/TransitionInjector/TransitionInjector.tsx";
 import classes from "./ButtonGroupRowItem.module.scss";
 
 export type ButtonGroupRowItemProps = InjectableTransitionProps & {

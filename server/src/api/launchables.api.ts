@@ -1,6 +1,6 @@
 import express from "express";
-import { LAUNCHABLES, LAUNCHABLES_MAP } from "../consts.ts";
-import { isLaunchableId, launch } from "../utils.ts";
+import { LAUNCHABLES, LAUNCHABLES_MAP } from "#consts";
+import { isLaunchableId, launch } from "#utils";
 
 export const launchablesApi = express();
 

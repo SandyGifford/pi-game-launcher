@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { ViewBaseParams, ViewName, ViewParameters } from "../types/view.types";
-import { VIEW_RENDERERS } from "../consts";
+import type { ViewBaseParams, ViewName, ViewParameters } from "#types/view.types.ts";
+import { VIEW_RENDERERS } from "#consts";
 
 export const renderView = <VIEW extends ViewName>(
 	view: VIEW,

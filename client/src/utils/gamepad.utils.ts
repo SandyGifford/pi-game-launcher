@@ -1,6 +1,6 @@
-import { eventDispatcher } from "../event-dispatcher/event-dispatcher";
-import { eventDispatcherFamily } from "../event-dispatcher/event-dispatcher-family";
-import { reducerEventDispatcher } from "../event-dispatcher/event-dispatcher-reducer";
+import { eventDispatcher } from "#event-dispatcher/event-dispatcher.ts";
+import { eventDispatcherFamily } from "#event-dispatcher/event-dispatcher-family.ts";
+import { reducerEventDispatcher } from "#event-dispatcher/event-dispatcher-reducer.ts";
 
 export type GamepadState = Omit<Gamepad, "vibrationActuator">;
 export type GamepadControls = Pick<Gamepad, "axes" | "buttons">;

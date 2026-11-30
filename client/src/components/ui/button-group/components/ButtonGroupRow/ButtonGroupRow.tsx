@@ -3,7 +3,7 @@ import type { FC, HTMLAttributes, ReactElement, ReactNode, RefObject } from "rea
 import { cloneElement, memo, useRef } from "react";
 import { TransitionGroup } from "react-transition-group";
 import type { TransitionProps } from "react-transition-group/Transition";
-import type { InjectableTransitionProps } from "../../../TransitionInjector/TransitionInjector";
+import type { InjectableTransitionProps } from "#components/ui/TransitionInjector/TransitionInjector.tsx";
 import { ButtonGroupRowItem } from "../ButtonGroupRowItem/ButtonGroupRowItem";
 import classes from "./ButtonGroupRow.module.scss";
 

@@ -1,5 +1,5 @@
 import { createContext, memo, useContext, useEffect, type ReactNode } from "react";
-import { createQuickCtx } from "../../utils/createQuickCtx.utils";
+import { createQuickCtx } from "#utils/createQuickCtx.utils.tsx";
 
 type ViewThinkingCtx = {
 	readonly currentThinkingId: string | undefined;

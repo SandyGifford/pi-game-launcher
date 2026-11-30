@@ -1,5 +1,5 @@
 import type { TransitionStatus } from "react-transition-group";
-import type { VIEW_RENDERERS } from "../consts";
+import type { VIEW_RENDERERS } from "#consts";
 import { type ArraySlice } from "type-fest";
 
 export type ViewName = keyof typeof VIEW_RENDERERS;

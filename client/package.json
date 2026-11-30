@@ -12,7 +12,9 @@
     "#hooks/*": "./src/hooks/*",
     "#theme/*": "./src/theme/*",
     "#types/*": "./src/types/*",
-    "#utils/*": "./src/utils/*"
+    "#utils/*": "./src/utils/*",
+    "#api": "./src/api.ts",
+    "#consts": "./src/consts.tsx"
   },
   "scripts": {
     "dev": "vite",

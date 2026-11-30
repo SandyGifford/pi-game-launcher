@@ -3,13 +3,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import type { FC } from "react";
 import { memo } from "react";
-import { connectWifi, getWifiList } from "../../api";
-import { AnimatedList } from "../ui/animated-list/components/AnimatedList/AnimatedList";
-import { AnimatedListItem } from "../ui/animated-list/components/AnimatedListItem/AnimatedListItem";
-import { Signal } from "../ui/Signal/Signal";
+import { connectWifi, getWifiList } from "#api";
+import { AnimatedList } from "#components/ui/animated-list/components/AnimatedList/AnimatedList.tsx";
+import { AnimatedListItem } from "#components/ui/animated-list/components/AnimatedListItem/AnimatedListItem.tsx";
+import { Signal } from "#components/ui/Signal/Signal.tsx";
 import { IconLock } from "@tabler/icons-react";
 import classes from "./WifiList.module.scss";
-import { useTextEntry } from "../ui/TextEntry/TextEntry";
+import { useTextEntry } from "#components/ui/TextEntry/TextEntry.tsx";
 
 export type WifiListProps = {
 	readonly className?: string;

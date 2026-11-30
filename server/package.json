@@ -8,7 +8,8 @@
     "#src/*": "./src/*",
     "#api/*": "./src/api/*",
     "#types": "./src/types.ts",
-    "#utils": "./src/utils.ts"
+    "#utils": "./src/utils.ts",
+    "#consts": "./src/consts.ts"
   },
   "engines": {
     "node": ">=26"

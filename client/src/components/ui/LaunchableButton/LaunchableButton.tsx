@@ -6,8 +6,8 @@ import classes from "./LaunchableButton.module.scss";
 import {
   ButtonGroupButton,
   type ButtonGroupButtonProps,
-} from "../button-group/components/ButtonGroupButton/ButtonGroupButton";
-import { launch } from "../../../api";
+} from "#components/ui/button-group/components/ButtonGroupButton/ButtonGroupButton.tsx";
+import { launch } from "#api";
 
 export type LaunchableButtonProps = {
   readonly launchable: Launchable;

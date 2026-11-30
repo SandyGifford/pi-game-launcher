@@ -1,8 +1,8 @@
 import clsx from "clsx";
 import type { FC, ReactElement } from "react";
 import { isValidElement, memo, useState } from "react";
-import { AutoRefTransition } from "../../../AutoRefTransition/AutoRefTransition";
-import type { InjectableTransitionProps } from "../../../TransitionInjector/TransitionInjector";
+import { AutoRefTransition } from "#components/ui/AutoRefTransition/AutoRefTransition.tsx";
+import type { InjectableTransitionProps } from "#components/ui/TransitionInjector/TransitionInjector.tsx";
 import { useAnimatedListItem } from "../../animated-list.ctx";
 import classes from "./AnimatedListItem.module.scss";
 

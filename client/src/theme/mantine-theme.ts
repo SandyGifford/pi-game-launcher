@@ -1,7 +1,7 @@
 import { Button, createTheme, Loader, type MantineColorsTuple } from "@mantine/core";
 import clsx from "clsx";
-import { ButtonRoot } from "../components/ui/ButtonRoot/ButtonRoot";
-import { CustomLoader } from "../components/ui/CustomLoader/CustomLoader";
+import { ButtonRoot } from "#components/ui/ButtonRoot/ButtonRoot.tsx";
+import { CustomLoader } from "#components/ui/CustomLoader/CustomLoader.tsx";
 import buttonClasses from "./Button.module.scss";
 
 const button = Button.extend({

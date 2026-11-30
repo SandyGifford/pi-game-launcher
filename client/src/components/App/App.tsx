@@ -3,12 +3,12 @@ import clsx from "clsx";
 import type { FC } from "react";
 import { memo, useEffect, useState } from "react";
 import { TransitionGroup } from "react-transition-group";
-import { AppContext } from "../../contexts/AppContext.ctx";
-import { useCallbackStable } from "../../hooks/useCallbackStable.hook";
-import { useInUse } from "../../hooks/useInUse.hook";
-import type { SetView, ViewName, ViewParameters } from "../../types/view.types";
-import { renderView } from "../../utils/view.utils";
-import { View } from "../View/View";
+import { AppContext } from "#contexts/AppContext.ctx.tsx";
+import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
+import { useInUse } from "#hooks/useInUse.hook.ts";
+import type { SetView, ViewName, ViewParameters } from "#types/view.types.ts";
+import { renderView } from "#utils/view.utils.ts";
+import { View } from "#components/View/View.tsx";
 
 import classes from "./App.module.scss";
 import { ModalsProvider } from "@mantine/modals";

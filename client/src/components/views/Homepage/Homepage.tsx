@@ -3,13 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import type { FC } from "react";
 import { memo, useEffect } from "react";
-import { getLaunchables, needsUpdate, restart, shutdown, updateAndReload } from "../../../api";
-import { useAppContext } from "../../../contexts/AppContext.ctx";
-import { ButtonGroup } from "../../ui/button-group/components/ButtonGroup/ButtonGroup";
-import { ButtonGroupButton } from "../../ui/button-group/components/ButtonGroupButton/ButtonGroupButton";
-import { ButtonGroupRow } from "../../ui/button-group/components/ButtonGroupRow/ButtonGroupRow";
-import { LaunchableButton } from "../../ui/LaunchableButton/LaunchableButton";
-import { useMarkViewAsReady } from "../../View/View.ctx";
+import { getLaunchables, needsUpdate, restart, shutdown, updateAndReload } from "#api";
+import { useAppContext } from "#contexts/AppContext.ctx.tsx";
+import { ButtonGroup } from "#components/ui/button-group/components/ButtonGroup/ButtonGroup.tsx";
+import { ButtonGroupButton } from "#components/ui/button-group/components/ButtonGroupButton/ButtonGroupButton.tsx";
+import { ButtonGroupRow } from "#components/ui/button-group/components/ButtonGroupRow/ButtonGroupRow.tsx";
+import { LaunchableButton } from "#components/ui/LaunchableButton/LaunchableButton.tsx";
+import { useMarkViewAsReady } from "#components/View/View.ctx.tsx";
+
 import classes from "./Homepage.module.scss";
 
 export type HomepageProps = {

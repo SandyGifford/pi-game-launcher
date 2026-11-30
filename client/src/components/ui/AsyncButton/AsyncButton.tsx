@@ -4,8 +4,8 @@ import clsx from "clsx";
 import type { ButtonHTMLAttributes } from "react";
 import { forwardRef, memo, useEffect } from "react";
 import classes from "./AsyncButton.module.scss";
-import { useInUse } from "../../../hooks/useInUse.hook";
-import { useCallbackStable } from "../../../hooks/useCallbackStable.hook";
+import { useInUse } from "#hooks/useInUse.hook.ts";
+import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
 
 export type AsyncButtonThinkingChangeHandler = (thinking: boolean) => unknown;
 
