@@ -81,6 +81,15 @@ export const useTextEntry = (hookProps: UseTextEntryProps = {}) => {
 		};
 
 		const id = openModal({
+			classNames: {
+				content: classes.modalContent,
+				body: classes.modalBody,
+				header: classes.modalHeader,
+			},
+			closeButtonProps: {
+				size: "xl",
+			},
+			fullScreen: true,
 			onClose: () => {
 				if (!submitted) {
 					onClose?.(defaultValue);

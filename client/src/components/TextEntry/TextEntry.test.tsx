@@ -6,7 +6,11 @@ import type { TextEntryProps } from "./TextEntry";
 
 const { openModal, closeModal } = vi.hoisted(() => ({
 	openModal: vi.fn(
-		(_options: { children: ReactElement<TextEntryProps>; onClose: () => void }) => "modal-id"
+		(_options: {
+			children: ReactElement<TextEntryProps>;
+			onClose: () => void;
+			classNames?: { content?: string; body?: string };
+		}) => "modal-id"
 	),
 	closeModal: vi.fn(),
 }));
@@ -42,6 +46,7 @@ it("submits a value and does not report cancellation when the modal closes", () 
 	renderToStaticMarkup(<Consumer />);
 	const modal = openModal.mock.calls[0]?.[0];
 	if (!modal) throw new Error("Modal was not opened");
+	expect(modal.classNames).toEqual({ content: expect.any(String), body: expect.any(String) });
 	modal.children.props.onSubmit?.("secret");
 	modal.onClose();
 	expect(closeModal).toHaveBeenCalledWith("modal-id");
