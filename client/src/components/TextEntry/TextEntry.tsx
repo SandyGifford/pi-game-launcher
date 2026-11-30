@@ -1,8 +1,11 @@
-import { Modal, TextInput, type TextInputProps } from "@mantine/core";
-import { useCallbackRef } from "@mantine/hooks";
+import { ActionIcon, Group, TextInput, type TextInputProps } from "@mantine/core";
+import { useMergedRef } from "@mantine/hooks";
+import { useModals } from "@mantine/modals";
+import { IconCheck } from "@tabler/icons-react";
+import { IconX } from "@tabler/icons-react";
 import clsx from "clsx";
 import type { ChangeEventHandler, ReactElement, Ref } from "react";
-import { forwardRef, memo, useState } from "react";
+import { forwardRef, memo, useRef, useState } from "react";
 import { useCallbackStable } from "../../hooks/useCallbackStable.hook";
 import classes from "./TextEntry.module.scss";
 
@@ -10,59 +13,88 @@ export type TextEntryCompleteHandler = (value: string) => unknown;
 
 export type TextEntryChild = ReactElement<{ readonly ref?: Ref<HTMLElement> }>;
 
+export type TextEntrySubmitHandler = (value: string) => unknown;
+export type TextEntryCancelHandler = () => unknown;
+
 export type TextEntryProps = {
 	readonly className?: string;
 	readonly defaultValue?: string;
-	readonly opened?: boolean;
-	readonly onClose?: (value: string) => unknown;
-	readonly onSubmit?: (value: string) => unknown;
-	readonly onCancel?: () => unknown;
+	readonly onSubmit?: TextEntrySubmitHandler;
+	readonly onCancel?: TextEntryCancelHandler;
 } & Omit<TextInputProps, "children" | "value" | "defaultValue" | "onSubmit">;
 
 export const TextEntry = memo(
 	forwardRef<HTMLInputElement, TextEntryProps>(
-		(
-			{
-				className,
-				style,
-				defaultValue = "",
-				onKeyDown,
-				onClose,
-				onCancel,
-				onSubmit,
-				onChange,
-				opened,
-				...rest
-			},
-			extRef
-		) => {
+		({ className, style, defaultValue = "", onCancel, onSubmit, onChange, ...rest }, extRef) => {
 			const [value, setValue] = useState(defaultValue);
+			const intRef = useRef<HTMLInputElement>(null);
 
-			const handleCancel = useCallbackStable(() => {
-				onClose?.(defaultValue);
-				onCancel?.();
-			});
-
-			const handleChange = useCallbackRef<ChangeEventHandler<HTMLInputElement>>((e) => {
+			const handleChange = useCallbackStable<ChangeEventHandler<HTMLInputElement>>((e) => {
 				setValue(e.target.value);
 				onChange?.(e);
 			});
 
+			const handleSubmit = useCallbackStable(() => onSubmit?.(value));
+
 			return (
 				<>
-					<Modal opened={!!opened} onClose={handleCancel}>
-						<TextInput
-							ref={extRef}
-							size="xl"
-							className={clsx("TextEntry", className, classes.root)}
-							data-autofocus
-							onChange={handleChange}
-							value={value}
-							{...rest}
-						/>
-					</Modal>
+					<TextInput
+						ref={useMergedRef(extRef, intRef)}
+						size="xl"
+						className={clsx("TextEntry", className, classes.root)}
+						style={style}
+						data-autofocus
+						onChange={handleChange}
+						value={value}
+						rightSectionWidth="auto"
+						rightSection={
+							<Group mr="md" wrap="nowrap">
+								<ActionIcon onClick={handleSubmit}>
+									<IconCheck />
+								</ActionIcon>
+								<ActionIcon onClick={onCancel}>
+									<IconX />
+								</ActionIcon>
+							</Group>
+						}
+						{...rest}
+					/>
 				</>
 			);
 		}
 	)
 );
+
+export type UseTextEntryProps = TextEntryProps & { readonly onClose?: (value: string) => unknown };
+
+export const useTextEntry = (hookProps: UseTextEntryProps = {}) => {
+	const { openModal, closeModal } = useModals();
+	return useCallbackStable((props: UseTextEntryProps = {}) => {
+		const { onCancel, onClose, onSubmit, defaultValue = "", ...rest } = { ...hookProps, ...props };
+		let submitted = false;
+
+		const handleSubmit: TextEntrySubmitHandler = (value) => {
+			submitted = true;
+			closeModal(id);
+			onClose?.(value);
+			onSubmit?.(value);
+		};
+
+		const id = openModal({
+			onClose: () => {
+				if (!submitted) {
+					onClose?.(defaultValue);
+					onCancel?.();
+				}
+			},
+			children: (
+				<TextEntry
+					onCancel={() => closeModal(id)}
+					defaultValue={defaultValue}
+					onSubmit={handleSubmit}
+					{...rest}
+				/>
+			),
+		});
+	});
+};
