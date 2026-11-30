@@ -1,10 +1,10 @@
 import type { ComponentCreationType } from "#src/types/dom.types.ts";
 import {
-  IconArrowBarToRight,
-  IconArrowBigUp,
-  IconArrowBigUpLine,
-  IconBackspace,
-  IconCornerDownLeft,
+	IconArrowBarToRight,
+	IconArrowBigUp,
+	IconArrowBigUpLine,
+	IconBackspace,
+	IconCornerDownLeft,
 } from "@tabler/icons-react";
 import clsx from "clsx";
 import type { ComponentPropsWithoutRef, FC, ReactNode } from "react";
@@ -205,7 +205,7 @@ export const Keyboard: FC<KeyboardProps> = memo(
 
 		const insertAtCaret = (insert: string) =>
 			handleChange(
-				value.slice(0, caretIndex) + value + value.slice(caretIndex),
+				insert.slice(0, caretIndex) + value + insert.slice(caretIndex),
 				caretIndex === undefined ? undefined : caretIndex + insert.length
 			);
 
@@ -259,7 +259,7 @@ export const Keyboard: FC<KeyboardProps> = memo(
 								style: {
 									"--Keyboard--key-flex": getFlex(widths),
 								},
-                type: "button",
+								type: "button",
 								onClick: () => {
 									if (output !== undefined)
 										insertAtCaret(typeof output === "string" ? output : output(state));
