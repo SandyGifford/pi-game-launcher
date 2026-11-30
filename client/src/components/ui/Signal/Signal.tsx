@@ -1,8 +1,9 @@
 import type { FC } from "react";
 import { memo } from "react";
-import classes from "./Signal.module.scss";
 import clsx from "clsx";
 import { mapTimes } from "@repo/shared";
+
+import classes from "./Signal.module.scss";
 
 export type SignalProps = {
 	readonly className?: string;

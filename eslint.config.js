@@ -38,6 +38,32 @@ export default [
 
   {
     plugins: {
+      imports: {
+        rules: {
+          "scss-last": {
+            meta: {
+              type: "layout",
+              docs: { description: "Require SCSS imports to appear after other imports." },
+              schema: [],
+              messages: { scssLast: "SCSS imports must appear after all other imports." },
+            },
+            create(context) {
+              let scssImportSeen = false;
+              return {
+                ImportDeclaration(node) {
+                  const source = node.source.value;
+                  if (typeof source !== "string") return;
+                  if (/\.scss(?:[?#].*)?$/i.test(source)) {
+                    scssImportSeen = true;
+                  } else if (scssImportSeen) {
+                    context.report({ node, messageId: "scssLast" });
+                  }
+                },
+              };
+            },
+          },
+        },
+      },
       boundaries: {
         rules: {
           "no-cross-workspace-import": {
@@ -101,6 +127,7 @@ export default [
       },
     },
     rules: {
+      "imports/scss-last": "error",
       "linebreak-style": ["error", "unix"],
       quotes: ["error", "double", { avoidEscape: true }],
       semi: ["error", "always"],

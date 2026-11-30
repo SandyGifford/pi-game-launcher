@@ -1,8 +1,8 @@
 import { Button, MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import buttonClasses from "./Button.module.scss";
 import { mantineTheme } from "./mantine-theme";
+import buttonClasses from "./Button.module.scss";
 
 it("applies the shared button class alongside component-specific classes", () => {
 	const html = renderToStaticMarkup(

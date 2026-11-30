@@ -9,9 +9,9 @@ import { useInUse } from "#hooks/useInUse.hook.ts";
 import type { SetView, ViewName, ViewParameters } from "#types/view.types.ts";
 import { renderView } from "#utils/view.utils.ts";
 import { View } from "#components/View/View.tsx";
+import { ModalsProvider } from "@mantine/modals";
 
 import classes from "./App.module.scss";
-import { ModalsProvider } from "@mantine/modals";
 
 export type AppProps = {
 	readonly className?: string;

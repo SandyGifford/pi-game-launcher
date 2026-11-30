@@ -3,8 +3,9 @@ import { forwardRef, memo, type MouseEventHandler } from "react";
 import type { OverrideProperties } from "type-fest";
 import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
 import { useViewThinking } from "#components/View/View.ctx.tsx";
-import classes from "./ButtonGroupButton.module.scss";
 import { AsyncButton, type AsyncButtonProps } from "#components/ui/AsyncButton/AsyncButton.tsx";
+
+import classes from "./ButtonGroupButton.module.scss";
 
 export type ButtonGroupButtonThinkingID = string;
 

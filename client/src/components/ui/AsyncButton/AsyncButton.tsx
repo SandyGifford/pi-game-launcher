@@ -3,9 +3,10 @@ import { Button, type ButtonProps } from "@mantine/core";
 import clsx from "clsx";
 import type { ButtonHTMLAttributes } from "react";
 import { forwardRef, memo, useEffect } from "react";
-import classes from "./AsyncButton.module.scss";
 import { useInUse } from "#hooks/useInUse.hook.ts";
 import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
+
+import classes from "./AsyncButton.module.scss";
 
 export type AsyncButtonThinkingChangeHandler = (thinking: boolean) => unknown;
 

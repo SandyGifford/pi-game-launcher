@@ -8,8 +8,9 @@ import { AnimatedList } from "#components/ui/animated-list/components/AnimatedLi
 import { AnimatedListItem } from "#components/ui/animated-list/components/AnimatedListItem/AnimatedListItem.tsx";
 import { Signal } from "#components/ui/Signal/Signal.tsx";
 import { IconLock } from "@tabler/icons-react";
-import classes from "./WifiList.module.scss";
 import { useTextEntry } from "#components/ui/TextEntry/TextEntry.tsx";
+
+import classes from "./WifiList.module.scss";
 
 export type WifiListProps = {
 	readonly className?: string;

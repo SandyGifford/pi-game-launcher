@@ -2,12 +2,13 @@ import type { Launchable } from "@repo/shared";
 import clsx from "clsx";
 import type { FC } from "react";
 import { memo } from "react";
-import classes from "./LaunchableButton.module.scss";
 import {
   ButtonGroupButton,
   type ButtonGroupButtonProps,
 } from "#components/ui/button-group/components/ButtonGroupButton/ButtonGroupButton.tsx";
 import { launch } from "#api";
+
+import classes from "./LaunchableButton.module.scss";
 
 export type LaunchableButtonProps = {
   readonly launchable: Launchable;

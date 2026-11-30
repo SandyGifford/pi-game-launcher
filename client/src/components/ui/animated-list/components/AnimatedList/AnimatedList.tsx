@@ -7,8 +7,9 @@ import {
 	isAnimatedListItemElement,
 	type AnimatedListItemProps,
 } from "../AnimatedListItem/AnimatedListItem";
-import classes from "./AnimatedList.module.scss";
 import { TransitionGroup } from "react-transition-group";
+
+import classes from "./AnimatedList.module.scss";
 
 export type AnimatedListProps = {
 	readonly className?: string;
