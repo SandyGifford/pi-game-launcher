@@ -1,13 +1,16 @@
 import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
+import {
+	ArtificialCaretInput,
+	type ArtificialCaretInputProps,
+} from "#src/components/ArtificialCaretInput/ArtificialCaretInput.tsx";
 import { Keyboard } from "#src/components/Keyboard/Keyboard.tsx";
 import { KeyboardButton } from "#src/components/KeyboardButton/KeyboardButton.tsx";
-import { ActionIcon, Group, TextInput, type TextInputProps } from "@mantine/core";
-import { useMergedRef } from "@mantine/hooks";
+import { ActionIcon, Group } from "@mantine/core";
 import { useModals } from "@mantine/modals";
 import { IconCheck, IconX } from "@tabler/icons-react";
 import clsx from "clsx";
-import type { ChangeEventHandler, ReactElement, Ref } from "react";
-import { forwardRef, memo, useRef, useState } from "react";
+import type { ReactElement, Ref } from "react";
+import { forwardRef, memo, useState } from "react";
 import classes from "./TextEntry.module.scss";
 
 export type TextEntryCompleteHandler = (value: string) => unknown;
@@ -22,38 +25,42 @@ export type TextEntryProps = {
 	readonly defaultValue?: string;
 	readonly onSubmit?: TextEntrySubmitHandler;
 	readonly onCancel?: TextEntryCancelHandler;
-} & Omit<TextInputProps, "children" | "value" | "defaultValue" | "onSubmit">;
+} & Omit<
+	ArtificialCaretInputProps,
+	"value" | "onChange" | "caretIndex" | "onCaretIndexChange" | "onSubmit"
+> & { readonly onChange?: (value: string) => void };
 
 export const TextEntry = memo(
 	forwardRef<HTMLInputElement, TextEntryProps>(
 		({ className, style, defaultValue = "", onCancel, onSubmit, onChange, ...rest }, extRef) => {
-			const [value, setValue] = useState(defaultValue);
-			const intRef = useRef<HTMLInputElement>(null);
-
-			const handleChange = useCallbackStable<ChangeEventHandler<HTMLInputElement>>((e) => {
-				setValue(e.target.value);
-				onChange?.(e);
+			const initialValue = defaultValue.replace(/[\r\n]/g, "");
+			const [value, setValue] = useState(initialValue);
+			const [caretIndex, setCaretIndex] = useState(initialValue.length);
+			const handleChange = useCallbackStable((nextValue: string) => {
+				setValue(nextValue);
+				onChange?.(nextValue);
 			});
 
 			const handleSubmit = useCallbackStable(() => onSubmit?.(value));
-
 			return (
 				<>
-					<TextInput
+					<ArtificialCaretInput
 						className={clsx("TextEntry", className, classes.root)}
-						ref={useMergedRef(extRef, intRef)}
+						ref={extRef}
 						size="xl"
 						style={style}
 						data-autofocus
 						onChange={handleChange}
 						value={value}
+						caretIndex={caretIndex}
+						onCaretIndexChange={setCaretIndex}
 						rightSectionWidth="auto"
 						rightSection={
 							<Group mr="md" wrap="nowrap">
-								<ActionIcon onClick={handleSubmit}>
+								<ActionIcon aria-label="Submit" onClick={handleSubmit}>
 									<IconCheck />
 								</ActionIcon>
-								<ActionIcon onClick={onCancel}>
+								<ActionIcon aria-label="Cancel" onClick={onCancel}>
 									<IconX />
 								</ActionIcon>
 							</Group>
@@ -64,7 +71,9 @@ export const TextEntry = memo(
 						className={classes.keyboard}
 						components={{ key: KeyboardButton }}
 						value={value}
-						onChange={setValue}
+						onChange={handleChange}
+						caretIndex={caretIndex}
+						onCaretIndexChange={setCaretIndex}
 					/>
 				</>
 			);

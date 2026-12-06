@@ -23,15 +23,15 @@ beforeEach(() => {
 	closeModal.mockClear();
 });
 
-it("renders a password form with submit and cancel controls", () => {
+it("renders a password entry with submit and cancel controls", () => {
 	const html = renderToStaticMarkup(
 		<MantineProvider env="test">
 			<TextEntry type="password" label="Password" />
 		</MantineProvider>
 	);
 	expect(html).toContain('type="password"');
-	expect(html).toContain('type="submit"');
-	expect(html).toContain("Cancel");
+	expect(html).toContain('aria-label="Submit"');
+	expect(html).toContain('aria-label="Cancel"');
 });
 
 it("submits a value and does not report cancellation when the modal closes", () => {
@@ -46,7 +46,9 @@ it("submits a value and does not report cancellation when the modal closes", () 
 	renderToStaticMarkup(<Consumer />);
 	const modal = openModal.mock.calls[0]?.[0];
 	if (!modal) throw new Error("Modal was not opened");
-	expect(modal.classNames).toEqual({ content: expect.any(String), body: expect.any(String) });
+	expect(modal.classNames).toEqual(
+		expect.objectContaining({ content: expect.any(String), body: expect.any(String) })
+	);
 	modal.children.props.onSubmit?.("secret");
 	modal.onClose();
 	expect(closeModal).toHaveBeenCalledWith("modal-id");

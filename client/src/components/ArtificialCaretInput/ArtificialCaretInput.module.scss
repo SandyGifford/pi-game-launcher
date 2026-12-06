@@ -1,0 +1,41 @@
+.root {
+	position: relative;
+}
+
+.wrapper {
+	overflow: hidden;
+}
+
+.input {
+	caret-color: transparent;
+}
+
+.caretRoot {
+	position: relative;
+
+	&--hidden {
+		visibility: hidden;
+	}
+}
+
+.caret {
+	position: absolute;
+	height: var(--ArtificialCaret--height);
+	left: var(--ArtificialCaret--x);
+	top: var(--ArtificialCaret--y);
+	width: 3px;
+	background-color: rgba(black, 0.75);
+  z-index: 1;
+}
+
+.mirror {
+	position: absolute;
+	inset: 0;
+	visibility: hidden;
+	pointer-events: none;
+
+	.input {
+		white-space: pre;
+		overflow: hidden;
+	}
+}

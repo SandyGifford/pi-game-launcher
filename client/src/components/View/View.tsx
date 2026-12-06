@@ -9,8 +9,9 @@ import { useEventDispatcher } from "#event-dispatcher/event-dispatcher.react.ts"
 import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
 import { useKeysDown } from "#hooks/useKeysDown.hook.ts";
 import { useWindowHandler } from "#hooks/useWindowHandler.hook.ts";
+import type { Vec2 } from "#types/vec2.types.ts";
 import { allGamepadDirection } from "#utils/gamepad.utils.ts";
-import { moveFocus, type Vec2 } from "#utils/move-focus.utils.ts";
+import { moveFocus } from "#utils/move-focus.utils.ts";
 import { resolveNestedTransitionStatuses } from "#utils/transition.utils.ts";
 import type { InjectableTransitionProps } from "#components/ui/TransitionInjector/TransitionInjector.tsx";
 import { ViewProvider } from "./View.ctx";

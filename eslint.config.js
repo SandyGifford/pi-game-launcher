@@ -168,7 +168,7 @@ export default [
     plugins: { "react-hooks": reactHooks },
     settings: {
       "react-hooks": {
-        additionalEffectHooks: "(usePromise|useWindowHandler|useKeysDown)",
+        additionalEffectHooks: "(usePromise|useWindowHandler|useElementHandler|useKeysDown)",
       },
     },
     rules: {
