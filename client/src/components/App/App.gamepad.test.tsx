@@ -3,15 +3,14 @@ import { MantineProvider } from "@mantine/core";
 import { act, type ReactNode, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { EventDispatcher } from "#event-dispatcher/event-dispatcher.types.ts";
-import type { GamepadButtonLabel } from "#utils/gamepad.utils.ts";
+import type { GamepadButtonLabel } from "@sandy-likes-code/event-dispatcher.gamepad";
 
 const controls = vi.hoisted(() => ({
 	buttons: new Map<string, EventDispatcher<GamepadButton>>(),
 }));
 
-vi.mock("#utils/gamepad.utils.ts", async () => {
-	const { eventDispatcher } = await import("#event-dispatcher/event-dispatcher.ts");
+vi.mock("@sandy-likes-code/event-dispatcher.gamepad", async () => {
+	const { eventDispatcher } = await import("@sandy-likes-code/event-dispatcher");
 	const emptyButton: GamepadButton = { pressed: false, touched: false, value: 0 };
 	for (const label of ["FACE_BOTTOM", "FACE_RIGHT"])
 		controls.buttons.set(label, eventDispatcher(emptyButton));
@@ -48,6 +47,7 @@ import { App } from "./App";
 import { useAppContext } from "#contexts/AppContext.ctx.tsx";
 import { useMarkViewAsReady } from "#components/View/View.ctx.tsx";
 import { useTextEntry } from "#components/ui/TextEntry/TextEntry.tsx";
+import type { EventDispatcher } from "@sandy-likes-code/event-dispatcher";
 
 const activated = vi.fn();
 

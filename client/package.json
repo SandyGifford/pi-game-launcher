@@ -8,7 +8,6 @@
     "#src/*": "./src/*",
     "#components/*": "./src/components/*",
     "#contexts/*": "./src/contexts/*",
-    "#event-dispatcher/*": "./src/event-dispatcher/*",
     "#hooks/*": "./src/hooks/*",
     "#theme/*": "./src/theme/*",
     "#types/*": "./src/types/*",
@@ -25,7 +24,13 @@
     "make-comp": "plop"
   },
   "devDependencies": {
+    "@mantine/core": "^9.8.2",
+    "@mantine/hooks": "^9.8.2",
+    "@mantine/modals": "^9.8.2",
     "@repo/shared": "*",
+    "@sandy-likes-code/event-dispatcher": "^0.1.1",
+    "@sandy-likes-code/event-dispatcher.gamepad": "^0.1.0",
+    "@sandy-likes-code/event-dispatcher.react": "^0.1.0",
     "@tanstack/react-query": "^5.108.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
@@ -39,9 +44,6 @@
     "react-transition-group": "^4.4.5",
     "sass": "^1.104.0",
     "use-resize-observer": "^10.0.0",
-    "vite": "^8.2.2",
-    "@mantine/core": "^9.8.2",
-    "@mantine/hooks": "^9.8.2",
-    "@mantine/modals": "^9.8.2"
+    "vite": "^8.2.2"
   }
 }

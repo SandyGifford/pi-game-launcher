@@ -1,6 +1,6 @@
 import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
-import { useEventDispatcher } from "#event-dispatcher/event-dispatcher.react.ts";
-import { getDispatcherForButton } from "#utils/gamepad.utils.ts";
+import { useEventDispatcher } from "@sandy-likes-code/event-dispatcher.react";
+import { getDispatcherForButton } from "@sandy-likes-code/event-dispatcher.gamepad";
 import {
 	ArtificialCaretInput,
 	type ArtificialCaretInputProps,

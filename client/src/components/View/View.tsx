@@ -5,12 +5,15 @@ import clsx from "clsx";
 import type { FC, ReactNode } from "react";
 import { memo, useRef, useState } from "react";
 import { CSSTransition, type TransitionStatus } from "react-transition-group";
-import { useEventDispatcher } from "#event-dispatcher/event-dispatcher.react.ts";
+import { useEventDispatcher } from "@sandy-likes-code/event-dispatcher.react";
 import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
 import { useKeysDown, type UseKeysDownCB } from "#hooks/useKeysDown.hook.ts";
 import { useWindowHandler } from "#hooks/useWindowHandler.hook.ts";
 import type { Vec2 } from "#types/vec2.types.ts";
-import { allGamepadDirection, getDispatcherForButton } from "#utils/gamepad.utils.ts";
+import {
+	allGamepadDirection,
+	getDispatcherForButton,
+} from "@sandy-likes-code/event-dispatcher.gamepad";
 import { moveFocus } from "#utils/move-focus.utils.ts";
 import { resolveNestedTransitionStatuses } from "#utils/transition.utils.ts";
 import type { InjectableTransitionProps } from "#components/ui/TransitionInjector/TransitionInjector.tsx";
