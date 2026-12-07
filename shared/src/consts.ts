@@ -1,4 +1,7 @@
-import type { PrimitiveType, PrimitiveTypeMap } from "./types.ts";
+import type {
+  PrimitiveType,
+  PrimitiveTypeMap
+} from "./types.ts";
 
 export const PRIMITIVE_META: {
 	readonly [TYPE in PrimitiveType]: { readonly parse: (value: string) => PrimitiveTypeMap[TYPE] };

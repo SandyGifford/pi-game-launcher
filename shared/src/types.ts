@@ -77,3 +77,37 @@ export type WifiAccessPoint = {
 	readonly security: readonly WifiSecurity[];
 	readonly matchingSsids: readonly WifiAccessPoint[];
 };
+
+// bluetooth
+
+export type MacAddress =
+	`${string}${string}:${string}${string}:${string}${string}:${string}${string}:${string}${string}:${string}${string}`;
+
+export type BluetoothDeviceType =
+	| "audio-card"
+	| "audio-headphones"
+	| "audio-headset"
+	| "camera-photo"
+	| "camera-video"
+	| "computer"
+	| "generic"
+	| "input-gaming"
+	| "input-keyboard"
+	| "input-mouse"
+	| "input-tablet"
+	| "modem"
+	| "multimedia-player"
+	| "network-wireless"
+	| "phone"
+	| "printer"
+	| "scanner"
+	| "unknown"
+	| "video-display";
+
+export type BluetoothDevice = {
+	readonly name: string;
+	readonly type: BluetoothDeviceType;
+	readonly paired: boolean;
+	readonly connected: boolean;
+	readonly mac: MacAddress;
+};

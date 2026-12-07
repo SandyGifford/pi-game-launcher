@@ -1,8 +1,17 @@
-import { parseToPrimitive, type PrimitiveType, type PrimitiveTypeMap } from "@repo/shared";
+import {
+	filterFromArray,
+	parseToPrimitive,
+	typedKeys,
+	type BluetoothDevice,
+	type BluetoothDeviceType,
+	type MacAddress,
+	type PrimitiveType,
+	type PrimitiveTypeMap,
+} from "@repo/shared";
 import { spawn, type ChildProcess, type SpawnOptions } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
-import { BUILT_SHA_PATH, CLIENT_DIST_DIR, ROOT_DIR } from "./consts.ts";
+import { BLUETOOTH_DEVICE_TYPES, BUILT_SHA_PATH, CLIENT_DIST_DIR, ROOT_DIR } from "./consts.ts";
 import { getHeadSha, updateFromGit } from "./git.utils.ts";
 import { updateFromNpm } from "./npm.utils.ts";
 
@@ -94,3 +103,40 @@ export const update = async () => {
 		await writeBuiltSha(head);
 	}
 };
+
+export const isMacAddress = (value: unknown): value is MacAddress =>
+	typeof value === "string" && !!value.match(/^(?:[0-9a-f]{2}:){5}[0-9a-f]{2}$/i);
+
+export const isBluetoothDeviceType = filterFromArray<BluetoothDeviceType>(BLUETOOTH_DEVICE_TYPES);
+
+const BLUETOOTH_DEVICE_FIELDS: {
+	readonly [FIELD in keyof BluetoothDevice]: {
+		readonly validate: (value: unknown) => value is BluetoothDevice[FIELD];
+	};
+} = {
+	name: {
+		validate: (value) => typeof value === "string",
+	},
+	mac: {
+		validate: isMacAddress,
+	},
+	type: {
+		validate: isBluetoothDeviceType,
+	},
+	connected: {
+		validate: (value) => typeof value === "boolean",
+	},
+	paired: {
+		validate: (value) => typeof value === "boolean",
+	},
+};
+
+export const isBluetoothDevice = (value: unknown): value is BluetoothDevice =>
+	typeof value === "object" &&
+	!!value &&
+	typedKeys(BLUETOOTH_DEVICE_FIELDS).every((key) => {
+		const { validate } = BLUETOOTH_DEVICE_FIELDS[key];
+		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+		// @ts-expect-error
+		return validate(key in value ? value[key] : undefined);
+	});

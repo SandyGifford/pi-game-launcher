@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { launchProcess } from "./utils.ts";
+import { isBluetoothDeviceType, launchProcess } from "./utils.ts";
+
+describe("isBluetoothDeviceType", () => {
+	it("recognizes BlueZ audio icons and rejects unrelated freedesktop icons", () => {
+		expect(isBluetoothDeviceType("audio-headphones")).toBe(true);
+		expect(isBluetoothDeviceType("audio-headset")).toBe(true);
+		expect(isBluetoothDeviceType("unknown")).toBe(true);
+		expect(isBluetoothDeviceType("drive-harddisk")).toBe(false);
+	});
+});
 
 describe("launchProcess", () => {
 	it("returns output from a successful command", async () => {
