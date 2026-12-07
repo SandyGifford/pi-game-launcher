@@ -40,7 +40,7 @@ export const WifiList: FC<WifiListProps> = memo(({ className }) => {
 
 	return (
 		<div className={clsx("WifiList", className, classes.root)}>
-			<LoadingTitle loading={isFetching}>Available WiFi networks</LoadingTitle>
+			<LoadingTitle order={5} loading={isFetching}>Available WiFi networks</LoadingTitle>
 			<Collapse expanded={connection.isError}>
 				<p role="alert">Unable to connect to the Wi-Fi network. Please try again.</p>
 			</Collapse>

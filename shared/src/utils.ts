@@ -62,6 +62,16 @@ export function mapObject<
 	return mapToObject(typedEntries(obj), fn);
 }
 
+export const groupBy = <T, K extends string>(arr: readonly T[], fn: (item: T) => K | undefined) =>
+	arr.reduce(
+		(map, item) => {
+			const key = fn(item);
+			if (key !== undefined) map = { ...map, [key]: [...(map[key] || []), item] };
+			return map;
+		},
+		{} as { readonly [KEY in K]?: readonly T[] }
+	);
+
 export const arrayOfAll =
 	<T>() =>
 	<const A extends readonly T[]>(
