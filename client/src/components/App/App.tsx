@@ -4,10 +4,13 @@ import type { FC } from "react";
 import { memo, useEffect, useState } from "react";
 import { TransitionGroup } from "react-transition-group";
 import { AppContext } from "#contexts/AppContext.ctx.tsx";
+import { useEventDispatcher } from "#event-dispatcher/event-dispatcher.react.ts";
 import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
 import { useInUse } from "#hooks/useInUse.hook.ts";
 import type { SetView, ViewName, ViewParameters } from "#types/view.types.ts";
 import { renderView } from "#utils/view.utils.ts";
+import { getDispatcherForButton } from "#utils/gamepad.utils.ts";
+import { CLICKABLE_FOCUS_SELECTORS } from "#utils/move-focus.utils.ts";
 import { View } from "#components/View/View.tsx";
 import { ModalsProvider } from "@mantine/modals";
 
@@ -23,6 +26,7 @@ type ViewState<VIEW extends ViewName = ViewName> = {
 };
 
 const DEFAULT_VIEW: ViewState<"HOME"> = { view: "HOME", args: [] };
+const faceBottom = getDispatcherForButton("FACE_BOTTOM");
 
 export const App: FC<AppProps> = memo(({ className }) => {
 	const { inUse: thinking, reserveWhile: thinkWhile } = useInUse();
@@ -32,6 +36,17 @@ export const App: FC<AppProps> = memo(({ className }) => {
 	const setView = useCallbackStable<SetView>((view, ...args) => setViewState({ view, args }));
 
 	const goBack = useCallbackStable(() => setViewState(DEFAULT_VIEW));
+
+	useEventDispatcher(faceBottom, ({ pressed }) => {
+		const active = document.activeElement;
+		if (
+			pressed &&
+			active instanceof HTMLElement &&
+			CLICKABLE_FOCUS_SELECTORS.some((selector) => active.matches(selector)) &&
+			!active.closest("[inert]")
+		)
+			active.click();
+	});
 
 	useEffect(() => {
 		// animate briefly on mount

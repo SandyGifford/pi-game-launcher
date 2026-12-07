@@ -3,12 +3,12 @@ import type React from "react";
 
 const AXIS_DEADZONE = 5;
 
-const FOCUSABLE_SELECTORS = [
-	"button",
-	"input",
-	"textArea",
-	"[contenteditable]",
-] as const satisfies readonly string[];
+export const CLICKABLE_FOCUS_SELECTORS: readonly string[] = ["button"];
+export const INPUT_FOCUS_SELECTORS: readonly string[] = ["input", "textArea", "[contenteditable]"];
+const FOCUSABLE_SELECTORS: readonly string[] = [
+	...CLICKABLE_FOCUS_SELECTORS,
+	...INPUT_FOCUS_SELECTORS,
+];
 
 type HTMLElementType = HTMLElement | HTMLElementTagNameMap[keyof HTMLElementTagNameMap];
 type HTMLElementWithSelectionType = Extract<

@@ -1,4 +1,6 @@
 import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
+import { useEventDispatcher } from "#event-dispatcher/event-dispatcher.react.ts";
+import { getDispatcherForButton } from "#utils/gamepad.utils.ts";
 import {
 	ArtificialCaretInput,
 	type ArtificialCaretInputProps,
@@ -12,6 +14,8 @@ import clsx from "clsx";
 import type { ReactElement, Ref } from "react";
 import { forwardRef, memo, useState } from "react";
 import classes from "./TextEntry.module.scss";
+
+const faceRight = getDispatcherForButton("FACE_RIGHT");
 
 export type TextEntryCompleteHandler = (value: string) => unknown;
 
@@ -42,6 +46,9 @@ export const TextEntry = memo(
 			});
 
 			const handleSubmit = useCallbackStable(() => onSubmit?.(value));
+			useEventDispatcher(faceRight, ({ pressed }) => {
+				if (pressed) onCancel?.();
+			});
 			return (
 				<>
 					<ArtificialCaretInput

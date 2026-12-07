@@ -50,8 +50,8 @@ const BUTTON_LABEL_INDEX_MAP = Object.fromEntries(BUTTON_LABELS.map((label, i) =
 
 const DEFAULT_DEAD_ZONE = 0.05;
 
-const applyAxisDeadZone = (value: number, deadZone: number | undefined): number =>
-	Math.abs(value) < (deadZone || DEFAULT_DEAD_ZONE) ? 0 : value;
+const applyAxisDeadZone = (value: number): number =>
+	Math.abs(value) < DEFAULT_DEAD_ZONE ? 0 : value;
 
 const resolveButtonIndex = (button: number | GamepadButtonLabel): number =>
 	typeof button === "number" ? button : BUTTON_LABEL_INDEX_MAP[button];

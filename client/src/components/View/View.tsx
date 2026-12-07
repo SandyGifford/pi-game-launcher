@@ -10,7 +10,7 @@ import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
 import { useKeysDown, type UseKeysDownCB } from "#hooks/useKeysDown.hook.ts";
 import { useWindowHandler } from "#hooks/useWindowHandler.hook.ts";
 import type { Vec2 } from "#types/vec2.types.ts";
-import { allGamepadDirection } from "#utils/gamepad.utils.ts";
+import { allGamepadDirection, getDispatcherForButton } from "#utils/gamepad.utils.ts";
 import { moveFocus } from "#utils/move-focus.utils.ts";
 import { resolveNestedTransitionStatuses } from "#utils/transition.utils.ts";
 import type { InjectableTransitionProps } from "#components/ui/TransitionInjector/TransitionInjector.tsx";
@@ -24,6 +24,7 @@ export type ViewProps = InjectableTransitionProps & {
 };
 
 const move = (vec: Vec2, e?: KeyboardEvent) => moveFocus(vec, document.body, e);
+const faceRight = getDispatcherForButton("FACE_RIGHT");
 const onKeysDown: UseKeysDownCB = ({ ArrowUp, ArrowDown, ArrowLeft, ArrowRight }, e) =>
 	move(
 		{
@@ -46,6 +47,16 @@ export const View: FC<ViewProps> = memo(
 
 		useEventDispatcher(allGamepadDirection, move);
 		useKeysDown(onKeysDown, []);
+		useEventDispatcher(faceRight, ({ pressed }) => {
+			if (
+				pressed &&
+				onBack &&
+				!modalsOpen &&
+				nodeRef.current &&
+				!nodeRef.current.hasAttribute("inert")
+			)
+				onBack();
+		});
 
 		return (
 			<CSSTransition
