@@ -57,7 +57,7 @@ export const WifiList: FC<WifiListProps> = memo(({ className }) => {
 									if (security.length) {
 										openPassword({
 											label: `Password for ${ssid}`,
-											// onSubmit: (password) => connection.mutate({ bssid, password }),
+											onSubmit: (password) => connection.mutate({ bssid, password }),
 										});
 									} else {
 										connection.mutate({ bssid });
