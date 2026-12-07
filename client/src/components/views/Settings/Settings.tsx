@@ -5,6 +5,7 @@ import type { FC } from "react";
 import { memo } from "react";
 import { Accordion } from "@mantine/core";
 import { IconWifi } from "@tabler/icons-react";
+import { IconBluetooth } from "@tabler/icons-react";
 import classes from "./Settings.module.scss";
 
 export type SettingsProps = {
@@ -16,12 +17,16 @@ export const Settings: FC<SettingsProps> = memo(({ className }) => {
 
 	return (
 		<div className={clsx("Settings", className, classes.root)}>
-			<Accordion order={3}>
+			<Accordion order={3} keepMounted={false}>
 				<Accordion.Item value="wifi">
 					<Accordion.Control icon={<IconWifi />}>Wifi</Accordion.Control>
 					<Accordion.Panel>
 						<WifiList />
 					</Accordion.Panel>
+				</Accordion.Item>
+				<Accordion.Item value="bt">
+					<Accordion.Control icon={<IconBluetooth />}>Bluetooth</Accordion.Control>
+					<Accordion.Panel></Accordion.Panel>
 				</Accordion.Item>
 			</Accordion>
 		</div>
