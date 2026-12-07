@@ -1,7 +1,9 @@
-import { Button, createTheme, Loader, type MantineColorsTuple } from "@mantine/core";
-import clsx from "clsx";
 import { ButtonRoot } from "#components/ui/ButtonRoot/ButtonRoot.tsx";
 import { CustomLoader } from "#components/ui/CustomLoader/CustomLoader.tsx";
+import type { Vec2 } from "#src/types/vec2.types.ts";
+import { moveFocus } from "#src/utils/move-focus.utils.ts";
+import { Accordion, Button, createTheme, Loader, type MantineColorsTuple } from "@mantine/core";
+import clsx from "clsx";
 import buttonClasses from "./Button.module.scss";
 
 const button = Button.extend({
@@ -27,6 +29,41 @@ const button = Button.extend({
 						"--button-bd": "1px outset var(--button-bg)",
 					},
 	}),
+});
+
+const accordion = Accordion.extend({
+	defaultProps: {
+		onKeyDownCapture: (e) => {
+			if (
+				e.key === "ArrowUp" ||
+				e.key === "ArrowLeft" ||
+				e.key === "ArrowRight" ||
+				e.key === "ArrowDown"
+			) {
+				e.stopPropagation();
+				e.preventDefault();
+
+				let v: Vec2 = { x: 0, y: 0 };
+
+				switch (e.key) {
+					case "ArrowUp":
+						v = { ...v, y: -1 };
+						break;
+					case "ArrowLeft":
+						v = { ...v, x: -1 };
+						break;
+					case "ArrowRight":
+						v = { ...v, x: 1 };
+						break;
+					case "ArrowDown":
+						v = { ...v, y: 1 };
+						break;
+				}
+
+				if (!!v.x || !!v.y) moveFocus(v, document.body, e);
+			}
+		},
+	},
 });
 
 const loader = Loader.extend({
@@ -114,5 +151,6 @@ export const mantineTheme = createTheme({
 	components: {
 		Button: button,
 		Loader: loader,
+		Accordion: accordion,
 	},
 });

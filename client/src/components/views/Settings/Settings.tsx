@@ -1,9 +1,10 @@
+import { useViewReadyOnMount } from "#components/View/View.ctx.tsx";
+import { WifiList } from "#components/WifiList/WifiList.tsx";
 import clsx from "clsx";
 import type { FC } from "react";
 import { memo } from "react";
-import { WifiList } from "#components/WifiList/WifiList.tsx";
-import { useViewReadyOnMount } from "#components/View/View.ctx.tsx";
-
+import { Accordion } from "@mantine/core";
+import { IconWifi } from "@tabler/icons-react";
 import classes from "./Settings.module.scss";
 
 export type SettingsProps = {
@@ -15,7 +16,14 @@ export const Settings: FC<SettingsProps> = memo(({ className }) => {
 
 	return (
 		<div className={clsx("Settings", className, classes.root)}>
-			<WifiList className={classes.wifi} />
+			<Accordion order={3}>
+				<Accordion.Item value="wifi">
+					<Accordion.Control icon={<IconWifi />}>Wifi</Accordion.Control>
+					<Accordion.Panel>
+						<WifiList />
+					</Accordion.Panel>
+				</Accordion.Item>
+			</Accordion>
 		</div>
 	);
 });

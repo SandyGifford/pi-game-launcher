@@ -1,4 +1,5 @@
 import type { Vec2 } from "#types/vec2.types.ts";
+import type React from "react";
 
 const AXIS_DEADZONE = 5;
 
@@ -28,7 +29,7 @@ const _moveFocus = (
 	{ x, y }: Vec2,
 	cached: Map<HTMLElementType, DOMRect>,
 	container: HTMLElementType | undefined,
-	e?: KeyboardEvent
+	e?: KeyboardEvent | React.KeyboardEvent
 ) => {
 	if (!container) return;
 
@@ -135,5 +136,8 @@ const _moveFocus = (
 	}
 };
 
-export const moveFocus = (vec: Vec2, container: HTMLElementType | undefined, e?: KeyboardEvent) =>
-	_moveFocus(vec, new Map(), container, e);
+export const moveFocus = (
+	vec: Vec2,
+	container: HTMLElementType | undefined,
+	e?: KeyboardEvent | React.KeyboardEvent
+) => _moveFocus(vec, new Map(), container, e);

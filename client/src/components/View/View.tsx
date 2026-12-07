@@ -7,7 +7,7 @@ import { memo, useRef, useState } from "react";
 import { CSSTransition, type TransitionStatus } from "react-transition-group";
 import { useEventDispatcher } from "#event-dispatcher/event-dispatcher.react.ts";
 import { useCallbackStable } from "#hooks/useCallbackStable.hook.ts";
-import { useKeysDown } from "#hooks/useKeysDown.hook.ts";
+import { useKeysDown, type UseKeysDownCB } from "#hooks/useKeysDown.hook.ts";
 import { useWindowHandler } from "#hooks/useWindowHandler.hook.ts";
 import type { Vec2 } from "#types/vec2.types.ts";
 import { allGamepadDirection } from "#utils/gamepad.utils.ts";
@@ -23,6 +23,16 @@ export type ViewProps = InjectableTransitionProps & {
 	readonly onBack?: () => void;
 };
 
+const move = (vec: Vec2, e?: KeyboardEvent) => moveFocus(vec, document.body, e);
+const onKeysDown: UseKeysDownCB = ({ ArrowUp, ArrowDown, ArrowLeft, ArrowRight }, e) =>
+	move(
+		{
+			x: (ArrowRight ? 1 : 0) + (ArrowLeft ? -1 : 0),
+			y: (ArrowDown ? 1 : 0) + (ArrowUp ? -1 : 0),
+		},
+		e
+	);
+
 export const View: FC<ViewProps> = memo(
 	({ className, children, onBack, in: isPresent = true, onExited, ...rest }) => {
 		const nodeRef = useRef<HTMLDivElement>(null);
@@ -34,22 +44,8 @@ export const View: FC<ViewProps> = memo(
 		const { modals } = useModals();
 		const modalsOpen = !!modals.length;
 
-		const move = useCallbackStable((vec: Vec2, e?: KeyboardEvent) =>
-			moveFocus(vec, document.body, e)
-		);
-
 		useEventDispatcher(allGamepadDirection, move);
-		useKeysDown(
-			({ ArrowUp, ArrowDown, ArrowLeft, ArrowRight }, e) =>
-				move(
-					{
-						x: (ArrowRight ? 1 : 0) + (ArrowLeft ? -1 : 0),
-						y: (ArrowDown ? 1 : 0) + (ArrowUp ? -1 : 0),
-					},
-					e
-				),
-			[move]
-		);
+		useKeysDown(onKeysDown, []);
 
 		return (
 			<CSSTransition

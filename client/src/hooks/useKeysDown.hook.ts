@@ -1,8 +1,10 @@
 import { useRef, type DependencyList } from "react";
 import { useWindowHandler } from "./useWindowHandler.hook";
 
+export type UseKeysDownCB = (keysDown: { readonly [KEY in string]: true }, e: KeyboardEvent) => unknown;
+
 export const useKeysDown = (
-	cb: (keysDown: { readonly [KEY in string]: true }, e: KeyboardEvent) => unknown,
+	cb: UseKeysDownCB,
 	dependencies: DependencyList
 ) => {
 	const keysDownRef = useRef<{ [KEY in string]: true }>({});
