@@ -129,6 +129,9 @@ const BLUETOOTH_DEVICE_FIELDS: {
 	paired: {
 		validate: (value) => typeof value === "boolean",
 	},
+	trusted: {
+		validate: (value) => typeof value === "boolean",
+	},
 };
 
 export const isBluetoothDevice = (value: unknown): value is BluetoothDevice =>

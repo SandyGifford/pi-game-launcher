@@ -108,6 +108,7 @@ export type BluetoothDevice = {
 	readonly name: string;
 	readonly type: BluetoothDeviceType;
 	readonly paired: boolean;
+	readonly trusted: boolean;
 	readonly connected: boolean;
 	readonly mac: MacAddress;
 };

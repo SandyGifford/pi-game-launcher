@@ -1,36 +1,40 @@
-import { typedKeys, type BluetoothDevice } from "@repo/shared";
+import { mapObject, mapToObject, type BluetoothDevice } from "@repo/shared";
 import { isBluetoothDevice, isBluetoothDeviceType, isMacAddress, launchProcess } from "./utils.ts";
 
 const FIELD_META: {
-	readonly [FIELD in keyof BluetoothDevice]?: {
+	readonly [FIELD in Exclude<keyof BluetoothDevice, "mac" | "name">]: {
 		readonly cliField: string;
 		readonly parse: (value: string) => BluetoothDevice[FIELD] | null;
+		readonly defaultValue?: BluetoothDevice[FIELD];
 	};
 } = {
-	name: {
-		cliField: "Name",
-		parse: (value) => value,
-	},
 	type: {
 		cliField: "Icon",
-		parse: (value) => (isBluetoothDeviceType(value) ? value : "generic"),
+		parse: (value) => (isBluetoothDeviceType(value) ? value : null),
+		defaultValue: "generic",
 	},
 	connected: {
 		cliField: "Connected",
 		parse: (value) => value === "yes",
+		defaultValue: false,
 	},
 	paired: {
 		cliField: "Paired",
 		parse: (value) => value === "yes",
+		defaultValue: false,
+	},
+	trusted: {
+		cliField: "Trusted",
+		parse: (value) => value === "yes",
+		defaultValue: false,
 	},
 };
 
-const CLI_FIELD_TO_FIELD = typedKeys(FIELD_META).reduce(
-	(map, field) => (FIELD_META[field] ? { ...map, [FIELD_META[field].cliField]: field } : map),
-	{} as {
-		readonly [CLI_FIELD in string]: keyof BluetoothDevice;
-	}
+const DEFAULT_VALUES = mapObject(FIELD_META, ([field, { defaultValue }]) =>
+	defaultValue === undefined ? undefined : [field, defaultValue]
 );
+
+const CLI_FIELD_TO_FIELD = mapObject(FIELD_META, ([field, { cliField }]) => [cliField, field]);
 
 export const getBluetoothList = async (): Promise<readonly BluetoothDevice[]> =>
 	(
@@ -43,27 +47,24 @@ export const getBluetoothList = async (): Promise<readonly BluetoothDevice[]> =>
 
 				return (
 					launchProcess("bluetoothctl", ["info", macAddress])
-						.then((res) =>
-							(res.stdout.replace(/^.*?\n/, "").match(/^\s*(.+): (.+)$/gim) || [])
-								.map((line) => line.split(/:(.*)/).map((i) => i.trim()))
-								.reduce(
-									(device, [cliField, cliVal]) => {
-										if (cliField && typeof cliVal === "string") {
-											const field = CLI_FIELD_TO_FIELD[cliField];
-											if (field && FIELD_META[field]) {
-												const value = FIELD_META[field].parse(cliVal);
-												if (value !== null) device = { ...device, [field]: value };
-											}
-										}
-										return device;
-									},
-									{
-										mac: macAddress,
-										type: "generic",
-										name: deviceName || macAddress,
-									} as Partial<BluetoothDevice>
-								)
-						)
+						.then((res) => ({
+							...DEFAULT_VALUES,
+							mac: macAddress,
+							name: deviceName ?? "",
+							...mapToObject(
+								(res.stdout.replace(/^.*?\n/, "").match(/^\s*(.+): (.+)$/gim) || []).map((line) =>
+									line.split(/:(.*)/).map((i) => i.trim())
+								),
+								([cliField, cliVal]) => {
+									if (!cliField || typeof cliVal !== "string") return;
+									const field = CLI_FIELD_TO_FIELD[cliField];
+									if (!field || !FIELD_META[field]) return;
+									const value = FIELD_META[field].parse(cliVal);
+									if (value === null) return;
+									return [field, value];
+								}
+							),
+						}))
 						// fallback to empty so we don't lose everything over a single failed call, the filter will pick it up
 						.catch(() => ({}))
 				);

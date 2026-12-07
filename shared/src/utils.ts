@@ -1,4 +1,4 @@
-import type { IsUnion } from "type-fest";
+import type { IsUnion, Simplify, UnionToIntersection } from "type-fest";
 import { PRIMITIVE_META } from "./consts.ts";
 import type { PrimitiveType, PrimitiveTypeMap } from "#types";
 
@@ -19,17 +19,48 @@ export const awaitTime = (ms: number) => new Promise((res) => setTimeout(res, ms
 
 export const mapToObject = <T, K extends string | number | symbol, V>(
 	arr: readonly T[],
-	fn: (item: T) => [key: K, value: V] | undefined
+	fn: (item: T) => readonly [key: K, value: V] | { readonly [KEY in K]?: V } | undefined
 ): IsUnion<K> extends true ? { readonly [KEY in K]?: V } : { readonly [KEY in K]: V } =>
 	arr.reduce(
 		(obj, item) => {
 			const kvp = fn(item);
 			if (!kvp) return obj;
+			if (!Array.isArray(kvp)) return { ...obj, ...kvp };
 			const [key, value] = kvp;
 			return { ...obj, [key]: value };
 		},
 		{} as { readonly [KEY in K]: V }
 	);
+
+export type MapObjectShape<R> = UnionToIntersection<
+	R extends readonly [infer K extends PropertyKey, infer V]
+		? { [KEY in K]: V }
+		: R extends object
+			? R
+			: never
+>;
+
+export function mapObject<T extends object, R extends readonly [key: keyof T, value: unknown]>(
+	obj: T,
+	fn: <TK extends keyof T>(item: [key: TK, value: T[TK]]) => R
+): Simplify<MapObjectShape<R>>;
+export function mapObject<
+	T extends object,
+	R extends
+		readonly [key: PropertyKey, value: unknown] | Partial<Record<PropertyKey, unknown>> | undefined,
+>(
+	obj: T,
+	fn: <TK extends keyof T>(item: [key: TK, value: T[TK]]) => R
+): Simplify<
+	IsUnion<keyof MapObjectShape<R>> extends true ? Partial<MapObjectShape<R>> : MapObjectShape<R>
+>;
+export function mapObject<
+	T extends object,
+	R extends
+		readonly [key: PropertyKey, value: unknown] | Partial<Record<PropertyKey, unknown>> | undefined,
+>(obj: T, fn: <TK extends keyof T>(item: [key: TK, value: T[TK]]) => R) {
+	return mapToObject(typedEntries(obj), fn);
+}
 
 export const arrayOfAll =
 	<T>() =>
@@ -48,3 +79,5 @@ export const filterFromArray = <T>(arr: readonly T[]) => {
 };
 
 export const typedKeys = <T extends object>(obj: T) => Object.keys(obj) as (keyof T)[];
+export const typedEntries = <T extends object>(obj: T) =>
+	Object.entries(obj) as [keyof T, T[keyof T]][];
