@@ -1,11 +1,11 @@
-import { getBluetoothList } from "#api";
+import { connectBluetooth, getBluetoothList } from "#api";
 import { AnimatedList } from "#components/ui/animated-list/components/AnimatedList/AnimatedList.tsx";
 import { AnimatedListItem } from "#components/ui/animated-list/components/AnimatedListItem/AnimatedListItem.tsx";
 import { LoadingTitle } from "#components/ui/LoadingTitle/LoadingTitle.tsx";
 import { BLUE_TOOTH_TYPE_CLIENT_META } from "#consts";
-import { Button, Title } from "@mantine/core";
+import { Button, Collapse, Title } from "@mantine/core";
 import { groupBy, type BluetoothDevice } from "@repo/shared";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import type { FC } from "react";
 import { memo, useMemo } from "react";
@@ -19,6 +19,11 @@ export type BluetoothListProps = {
 };
 
 export const BluetoothList: FC<BluetoothListProps> = memo(({ className }) => {
+	const queryClient = useQueryClient();
+	const connection = useMutation({
+		mutationFn: (mac: Parameters<typeof connectBluetooth>[0]) => connectBluetooth(mac),
+		onSettled: () => queryClient.invalidateQueries({ queryKey: ["bluetooth-list"] }),
+	});
 	const { data, isFetching } = useQuery({
 		queryKey: ["bluetooth-list"],
 		queryFn: getBluetoothList,
@@ -42,13 +47,22 @@ export const BluetoothList: FC<BluetoothListProps> = memo(({ className }) => {
 		<AnimatedList>
 			{list.map(({ name, mac, type, connected }) => (
 				<AnimatedListItem key={mac}>
-					<Button className={classes.device} variant="subtle">
+					<Button
+						className={classes.device}
+						variant="subtle"
+						disabled={connected || connection.isPending}
+						onClick={() => connection.mutate(mac)}
+					>
 						<span className={classes.icon}>{BLUE_TOOTH_TYPE_CLIENT_META[type].renderIcon()}</span>
 						<div className={classes.details}>
 							<div className={classes.name}>{name}</div>
 							<div className={classes.mac}>{mac}</div>
 						</div>
-						<div className={classes.status}>{connected && "Connected"}</div>
+						<div className={classes.status}>
+							{connection.isPending && connection.variables === mac
+								? "Connecting..."
+								: connected && "Connected"}
+						</div>
 					</Button>
 				</AnimatedListItem>
 			))}
@@ -60,6 +74,9 @@ export const BluetoothList: FC<BluetoothListProps> = memo(({ className }) => {
 			<LoadingTitle order={5} loading={isFetching}>
 				Paired devices
 			</LoadingTitle>
+			<Collapse expanded={connection.isError}>
+				<p role="alert">Unable to connect to the Bluetooth device. Please try again.</p>
+			</Collapse>
 			{renderList(trusted)}
 			<Title order={5}>Other devices</Title>
 			{renderList(untrusted)}
