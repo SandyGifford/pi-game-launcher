@@ -1,5 +1,14 @@
-import { mapObject, mapToObject, type BluetoothDevice } from "@repo/shared";
+import { mapObject, mapToObject, type BluetoothDevice, type MacAddress } from "@repo/shared";
 import { isBluetoothDevice, isBluetoothDeviceType, isMacAddress, launchProcess } from "./utils.ts";
+
+export const connectBluetooth = async (macAddress: MacAddress): Promise<void> => {
+	const { stdout } = await launchProcess("bluetoothctl", ["info", macAddress]);
+	const paired = /^\s*Paired:\s*yes\s*$/im.test(stdout);
+
+	if (!paired) await launchProcess("bluetoothctl", ["pair", macAddress]);
+	await launchProcess("bluetoothctl", ["trust", macAddress]);
+	await launchProcess("bluetoothctl", ["connect", macAddress]);
+};
 
 const FIELD_META: {
 	readonly [FIELD in Exclude<keyof BluetoothDevice, "mac" | "name">]: {
