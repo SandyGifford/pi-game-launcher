@@ -2,7 +2,13 @@ import { ButtonRoot } from "#components/ui/ButtonRoot/ButtonRoot.tsx";
 import { CustomLoader } from "#components/ui/CustomLoader/CustomLoader.tsx";
 import type { Vec2 } from "#src/types/vec2.types.ts";
 import { moveFocus } from "#src/utils/move-focus.utils.ts";
-import { Accordion, Button, createTheme, Loader, type MantineColorsTuple } from "@mantine/core";
+import {
+  Accordion,
+  Button,
+  createTheme,
+  Loader,
+  type MantineColorsTuple
+} from "@mantine/core";
 import clsx from "clsx";
 import buttonClasses from "./Button.module.scss";
 
@@ -31,7 +37,7 @@ const button = Button.extend({
 	}),
 });
 
-const accordion = Accordion.extend({
+const accordionControl = Accordion.Control.extend({
 	defaultProps: {
 		onKeyDownCapture: (e) => {
 			if (
@@ -151,6 +157,6 @@ export const mantineTheme = createTheme({
 	components: {
 		Button: button,
 		Loader: loader,
-		Accordion: accordion,
+		AccordionControl: accordionControl,
 	},
 });
