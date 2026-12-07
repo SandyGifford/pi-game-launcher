@@ -1,0 +1,38 @@
+@use "@styles/fn.scss";
+
+.root {
+	min-width: 300px;
+}
+
+.device {
+	display: flex;
+	align-items: center;
+	gap: fn.spacing();
+	padding: fn.spacing();
+}
+
+.icon {
+	flex: 0 0 20px;
+}
+
+.details {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.name,
+.mac {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.mac {
+	font-size: 12px;
+	opacity: 0.7;
+}
+
+.status {
+	flex: 0 0 auto;
+	font-size: 12px;
+}

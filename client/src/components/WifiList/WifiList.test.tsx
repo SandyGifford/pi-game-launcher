@@ -15,7 +15,9 @@ vi.mock("@mantine/core", () => ({
 		buttons.push(props);
 		return <button>{props.children}</button>;
 	},
+	Collapse: ({ children }: { children: ReactNode }) => <>{children}</>,
 	Loader: () => null,
+	Title: ({ children }: { children: ReactNode }) => <h1>{children}</h1>,
 }));
 vi.mock("@tanstack/react-query", () => ({
 	useQueryClient: () => ({ invalidateQueries: vi.fn() }),

@@ -1,6 +1,7 @@
 import {
 	awaitTime,
 	type BSSID,
+	type BluetoothDevice,
 	type Launchable,
 	type LaunchableID,
 	type WifiAccessPoint,
@@ -60,6 +61,10 @@ export const needsUpdate = manageAPIErrors(async (): Promise<boolean> =>
 
 export const getWifiList = manageAPIErrors(async (): Promise<readonly WifiAccessPoint[]> =>
 	fetch("/api/system/wifi/list").then((r) => r.json())
+);
+
+export const getBluetoothList = manageAPIErrors(async (): Promise<readonly BluetoothDevice[]> =>
+	fetch("/api/system/bluetooth/list").then((r) => r.json())
 );
 
 export const connectWifi = manageAPIErrors(

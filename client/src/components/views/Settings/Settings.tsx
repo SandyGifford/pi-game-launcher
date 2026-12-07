@@ -1,4 +1,5 @@
 import { useViewReadyOnMount } from "#components/View/View.ctx.tsx";
+import { BluetoothList } from "#components/BluetoothList/BluetoothList.tsx";
 import { WifiList } from "#components/WifiList/WifiList.tsx";
 import clsx from "clsx";
 import type { FC } from "react";
@@ -26,7 +27,9 @@ export const Settings: FC<SettingsProps> = memo(({ className }) => {
 				</Accordion.Item>
 				<Accordion.Item value="bt">
 					<Accordion.Control icon={<IconBluetooth />}>Bluetooth</Accordion.Control>
-					<Accordion.Panel></Accordion.Panel>
+					<Accordion.Panel>
+						<BluetoothList />
+					</Accordion.Panel>
 				</Accordion.Item>
 			</Accordion>
 		</div>

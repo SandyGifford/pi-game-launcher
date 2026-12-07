@@ -1,4 +1,4 @@
-import { Button, Collapse, Loader } from "@mantine/core";
+import { Button, Collapse } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import type { FC } from "react";
@@ -6,6 +6,7 @@ import { memo } from "react";
 import { connectWifi, getWifiList } from "#api";
 import { AnimatedList } from "#components/ui/animated-list/components/AnimatedList/AnimatedList.tsx";
 import { AnimatedListItem } from "#components/ui/animated-list/components/AnimatedListItem/AnimatedListItem.tsx";
+import { LoadingTitle } from "#components/ui/LoadingTitle/LoadingTitle.tsx";
 import { Signal } from "#components/ui/Signal/Signal.tsx";
 import { IconLock } from "@tabler/icons-react";
 import { useTextEntry } from "#components/ui/TextEntry/TextEntry.tsx";
@@ -39,10 +40,7 @@ export const WifiList: FC<WifiListProps> = memo(({ className }) => {
 
 	return (
 		<div className={clsx("WifiList", className, classes.root)}>
-			<h1 className={clsx(classes.header, isFetching && classes["header--loading"])}>
-				<span className={classes.header__text}>Available WiFi networks</span>{" "}
-				<Loader className={clsx(classes.header__loader)} size="sm" />
-			</h1>
+			<LoadingTitle loading={isFetching}>Available WiFi networks</LoadingTitle>
 			<Collapse expanded={connection.isError}>
 				<p role="alert">Unable to connect to the Wi-Fi network. Please try again.</p>
 			</Collapse>

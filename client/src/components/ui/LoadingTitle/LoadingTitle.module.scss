@@ -1,0 +1,28 @@
+@use "@styles/fn.scss";
+
+.root {
+	display: grid;
+	transition: fn.transition(grid-template-columns);
+	grid-template-columns: 1fr 0;
+	gap: fn.spacing();
+	font-size: 16px;
+
+	&--loading {
+		grid-template-columns: 1fr 1em;
+	}
+}
+
+.text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.loader {
+	transition: fn.transition(opacity);
+	opacity: 0;
+
+	.root--loading & {
+		opacity: 1;
+	}
+}
