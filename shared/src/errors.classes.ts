@@ -56,3 +56,23 @@ export class WifiConnectionError extends APIErrorBase<"WifiConnectionError"> {
 		);
 	}
 }
+
+export class InvalidBluetoothConnectionDetailsError extends APIErrorBase<"InvalidBluetoothConnectionDetailsError"> {
+	constructor(options?: ErrorOptions) {
+		super(
+			"Invalid Bluetooth connection details",
+			{ subtype: "InvalidBluetoothConnectionDetailsError", status: 400 },
+			options
+		);
+	}
+}
+
+export class BluetoothConnectionError extends APIErrorBase<"BluetoothConnectionError"> {
+	constructor(options?: ErrorOptions) {
+		super(
+			"Unable to connect to the Bluetooth device",
+			{ subtype: "BluetoothConnectionError", status: 500 },
+			options
+		);
+	}
+}

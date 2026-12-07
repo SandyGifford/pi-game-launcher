@@ -1,4 +1,6 @@
 import {
+	BluetoothConnectionError,
+	InvalidBluetoothConnectionDetailsError,
 	InvalidWifiConnectionDetailsError,
 	NonAPIError,
 	UnknownAPIError,
@@ -8,6 +10,8 @@ import type { APIErrorMeta, APIErrorType } from "./errors.types.ts";
 import { APIErrorBase } from "./errors.classes.ts";
 
 export const API_ERROR_REGISTRY = {
+	InvalidBluetoothConnectionDetailsError: InvalidBluetoothConnectionDetailsError,
+	BluetoothConnectionError: BluetoothConnectionError,
 	InvalidWifiConnectionDetailsError: InvalidWifiConnectionDetailsError,
 	WifiConnectionError: WifiConnectionError,
 	UnknownAPIError: UnknownAPIError,
@@ -21,6 +25,10 @@ export const API_ERROR_REGISTRY = {
 export const API_ERROR_META: {
 	readonly [TYPE in APIErrorType]: APIErrorMeta<TYPE>;
 } = {
+	InvalidBluetoothConnectionDetailsError: {
+		createCleanError: () => new InvalidBluetoothConnectionDetailsError(),
+	},
+	BluetoothConnectionError: { createCleanError: () => new BluetoothConnectionError() },
 	InvalidWifiConnectionDetailsError: {
 		createCleanError: () => new InvalidWifiConnectionDetailsError(),
 	},

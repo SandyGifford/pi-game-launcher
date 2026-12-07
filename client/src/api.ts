@@ -4,6 +4,7 @@ import {
 	type BluetoothDevice,
 	type Launchable,
 	type LaunchableID,
+	type MacAddress,
 	type WifiAccessPoint,
 } from "@repo/shared";
 import { carryOutLaunchAction } from "./utils/carryOutLaunchAction.util";
@@ -77,3 +78,12 @@ export const connectWifi = manageAPIErrors(
 		if (!response.ok) throw new Error("Unable to connect to the Wi-Fi network");
 	}
 );
+
+export const connectBluetooth = manageAPIErrors(async (mac: MacAddress): Promise<void> => {
+	const response = await fetch("/api/system/bluetooth/connect", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ mac }),
+	});
+	if (!response.ok) throw new Error("Unable to connect to the Bluetooth device");
+});
