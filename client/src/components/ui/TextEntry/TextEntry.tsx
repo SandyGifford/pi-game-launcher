@@ -46,7 +46,8 @@ export const TextEntry = memo(
 			});
 
 			const handleSubmit = useCallbackStable(() => onSubmit?.(value));
-			useEventDispatcher(faceRight, ({ pressed }) => {
+			useEventDispatcher(faceRight, ({ value: { pressed }, stopPropagation }) => {
+				stopPropagation();
 				if (pressed) onCancel?.();
 			});
 			return (

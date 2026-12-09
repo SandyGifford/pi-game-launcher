@@ -30,7 +30,7 @@
     "@repo/shared": "*",
     "@sandy-likes-code/event-dispatcher": "^0.2.0",
     "@sandy-likes-code/event-dispatcher.gamepad": "^0.2.0",
-    "@sandy-likes-code/event-dispatcher.react": "^0.2.0",
+    "@sandy-likes-code/event-dispatcher.react": "^0.2.1",
     "@tanstack/react-query": "^5.108.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",

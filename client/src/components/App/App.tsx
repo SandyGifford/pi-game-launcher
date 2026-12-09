@@ -37,7 +37,7 @@ export const App: FC<AppProps> = memo(({ className }) => {
 
 	const goBack = useCallbackStable(() => setViewState(DEFAULT_VIEW));
 
-	useEventDispatcher(faceBottom, ({ pressed }) => {
+	useEventDispatcher(faceBottom, ({ value: { pressed } }) => {
 		const active = document.activeElement;
 		if (
 			pressed &&
