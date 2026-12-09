@@ -1,19 +1,26 @@
 import express from "express";
 import { BluetoothConnectionError, InvalidBluetoothConnectionDetailsError } from "@repo/shared";
 import { connectBluetooth, getBluetoothList, isMacAddress } from "@repo/shared-node";
+import { loggerForComponent } from "#src/logger.ts";
+
+const logger = loggerForComponent({ component: "bluetooth-api" });
 
 export const bluetoothApi = express();
 
-bluetoothApi.get("/list", async (_req, res) => res.send(await getBluetoothList()));
+bluetoothApi.get("/list", (_req, res) =>
+	logger.doOrLog("list", async () => res.send(await getBluetoothList()))
+);
 
-bluetoothApi.post("/connect", express.json(), async (req, res) => {
-	const { mac } = req.body ?? {};
-	if (!isMacAddress(mac)) throw new InvalidBluetoothConnectionDetailsError();
+bluetoothApi.post("/connect", express.json(), (req, res) =>
+	logger.doOrLog("connect", async () => {
+		const { mac } = req.body ?? {};
+		if (!isMacAddress(mac)) throw new InvalidBluetoothConnectionDetailsError();
 
-	try {
-		await connectBluetooth(mac);
-	} catch (cause) {
-		throw new BluetoothConnectionError({ cause });
-	}
-	res.sendStatus(204);
-});
+		try {
+			await connectBluetooth(mac);
+		} catch (cause) {
+			throw new BluetoothConnectionError({ cause });
+		}
+		res.sendStatus(204);
+	})
+);
