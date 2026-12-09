@@ -15,7 +15,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev": "node --watch --env-file-if-exists=../.env.defaults --env-file-if-exists=../.env src/main.ts",
+    "dev": "NODE_ENV=development node --watch --env-file-if-exists=../.env.defaults --env-file-if-exists=../.env src/main.ts",
     "start": "node --env-file-if-exists=../.env.defaults --env-file-if-exists=../.env src/main.ts",
     "typecheck": "tsc",
     "test": "vitest run --passWithNoTests"

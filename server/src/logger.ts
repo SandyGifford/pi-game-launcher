@@ -1,4 +1,5 @@
 import pino, { type Bindings } from "pino";
+import pinoPretty from "pino-pretty";
 import { isPromise } from "util/types";
 
 export type DoOrLogOptions = {
@@ -18,9 +19,10 @@ export type Logger = pino.Logger & {
 	readonly doOrLog: DoOrLog;
 };
 
-export const pl = pino({
-	transport: process.env.NODE_ENV === "development" ? { target: "pino-pretty" } : undefined,
-});
+export const pl = pino(
+	{},
+	process.env.NODE_ENV === "development" ? pinoPretty({ colorize: true }) : undefined
+);
 
 export const loggerForComponent = (bindings: Bindings & { readonly component: string }): Logger => {
 	const logger = pl.child(bindings);
