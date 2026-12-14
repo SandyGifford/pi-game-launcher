@@ -3,11 +3,11 @@ import { AnimatedList } from "#components/ui/animated-list/components/AnimatedLi
 import { AnimatedListItem } from "#components/ui/animated-list/components/AnimatedListItem/AnimatedListItem.tsx";
 import { LoadingTitle } from "#components/ui/LoadingTitle/LoadingTitle.tsx";
 import { BLUE_TOOTH_TYPE_CLIENT_META } from "#consts";
-import { Button, Collapse, Title } from "@mantine/core";
+import { Button, Collapse, Text, Title } from "@mantine/core";
 import { groupBy, type BluetoothDevice } from "@repo/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import type { FC } from "react";
+import type { FC, ReactNode } from "react";
 import { memo, useMemo } from "react";
 import classes from "./BluetoothList.module.scss";
 
@@ -43,31 +43,34 @@ export const BluetoothList: FC<BluetoothListProps> = memo(({ className }) => {
 		};
 	}, [data]);
 
-	const renderList = (list: readonly BluetoothDevice[]) => (
-		<AnimatedList>
-			{list.map(({ name, mac, type, connected }) => (
-				<AnimatedListItem key={mac}>
-					<Button
-						className={classes.device}
-						variant="subtle"
-						disabled={connected || connection.isPending}
-						onClick={() => connection.mutate(mac)}
-					>
-						<span className={classes.icon}>{BLUE_TOOTH_TYPE_CLIENT_META[type].renderIcon()}</span>
-						<div className={classes.details}>
-							<div className={classes.name}>{name}</div>
-							<div className={classes.mac}>{mac}</div>
-						</div>
-						<div className={classes.status}>
-							{connection.isPending && connection.variables === mac
-								? "Connecting..."
-								: connected && "Connected"}
-						</div>
-					</Button>
-				</AnimatedListItem>
-			))}
-		</AnimatedList>
-	);
+	const renderList = (name: ReactNode, list: readonly BluetoothDevice[]) =>
+		list.length ? (
+			<AnimatedList>
+				{list.map(({ name, mac, type, connected }) => (
+					<AnimatedListItem key={mac}>
+						<Button
+							className={classes.device}
+							variant="subtle"
+							disabled={connected || connection.isPending}
+							onClick={() => connection.mutate(mac)}
+						>
+							<span className={classes.icon}>{BLUE_TOOTH_TYPE_CLIENT_META[type].renderIcon()}</span>
+							<div className={classes.details}>
+								<div className={classes.name}>{name}</div>
+								<div className={classes.mac}>{mac}</div>
+							</div>
+							<div className={classes.status}>
+								{connection.isPending && connection.variables === mac
+									? "Connecting..."
+									: connected && "Connected"}
+							</div>
+						</Button>
+					</AnimatedListItem>
+				))}
+			</AnimatedList>
+		) : (
+			<Text size="xs">There are no {name} available</Text>
+		);
 
 	return (
 		<div className={clsx("BluetoothList", className, classes.root)}>
@@ -77,9 +80,9 @@ export const BluetoothList: FC<BluetoothListProps> = memo(({ className }) => {
 			<Collapse expanded={connection.isError}>
 				<p role="alert">Unable to connect to the Bluetooth device. Please try again.</p>
 			</Collapse>
-			{renderList(trusted)}
+			{renderList("paired devices", trusted)}
 			<Title order={5}>Other devices</Title>
-			{renderList(untrusted)}
+			{renderList("devices", untrusted)}
 		</div>
 	);
 });
