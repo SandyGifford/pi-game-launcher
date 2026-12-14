@@ -46,6 +46,14 @@ chromium --kiosk "${PGL_KIOSK_URL:-http://localhost:3000}" --ozone-platform=wayl
 
 Set `PGL_KIOSK_URL` to override the launcher URL.
 
+For development, run `npm run dev`, then start labwc from a separate console with:
+
+```sh
+PGL_KIOSK_URL=http://localhost:5173 labwc
+```
+
+Use the URL printed by Vite if port 5173 is already in use.
+
 ## Wi-Fi permissions
 
 The launcher uses NetworkManager's `nmcli` to connect to Wi-Fi. Install NetworkManager and polkit if
