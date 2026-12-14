@@ -74,6 +74,7 @@ polkit.addRule(function (action, subject) {
 	if (
 		subject.user === "launcher" &&
 		(action.id === "org.freedesktop.NetworkManager.network-control" ||
+			action.id === "org.freedesktop.NetworkManager.wifi.scan" ||
 			action.id === "org.freedesktop.NetworkManager.settings.modify.system")
 	) {
 		return polkit.Result.YES;
@@ -84,8 +85,8 @@ polkit.addRule(function (action, subject) {
 > ### CAREFUL
 >
 > These permissions apply to **all processes** running as that user, not just the launcher. They
-> allow control of network connections and modification of system-wide connection profiles, not only
-> Wi-Fi. It does not restrict the rule to the launcher!
+> allow Wi-Fi scans, control of network connections, and modification of system-wide connection
+> profiles, not only Wi-Fi. It does not restrict the rule to the launcher!
 
 Check the effective permissions from a shell running as the server user:
 
@@ -93,7 +94,7 @@ Check the effective permissions from a shell running as the server user:
 nmcli general permissions
 ```
 
-Both `org.freedesktop.NetworkManager.network-control` and
+`org.freedesktop.NetworkManager.network-control`, `org.freedesktop.NetworkManager.wifi.scan`, and
 `org.freedesktop.NetworkManager.settings.modify.system` should report `yes`. Remove the rule to
 revoke these grants.
 
