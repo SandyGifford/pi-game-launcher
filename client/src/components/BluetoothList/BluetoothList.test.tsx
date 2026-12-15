@@ -14,6 +14,7 @@ vi.mock("@mantine/core", () => ({
 	Collapse: ({ children, expanded }: { children: ReactNode; expanded: boolean }) =>
 		expanded ? <div>{children}</div> : null,
 	Loader: () => null,
+	Text: ({ children }: { children: ReactNode }) => <span>{children}</span>,
 	Title: ({ children }: { children: ReactNode }) => <h1>{children}</h1>,
 }));
 vi.mock("#consts", () => ({

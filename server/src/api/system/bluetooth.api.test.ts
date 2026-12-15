@@ -45,7 +45,7 @@ it("returns the discovered Bluetooth devices", async () => {
 			connected: false,
 		},
 	];
-	getBluetoothList.mockResolvedValue(devices);
+	getBluetoothList.mockResolvedValue({ devices });
 
 	const response = await fetch(`${url}/list`);
 

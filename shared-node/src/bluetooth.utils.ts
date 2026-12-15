@@ -1,4 +1,10 @@
-import { mapObject, mapToObject, type BluetoothDevice, type MacAddress } from "@repo/shared";
+import {
+	mapObject,
+	mapToObject,
+	type BluetoothDevice,
+	type BluetoothListInfo,
+	type MacAddress,
+} from "@repo/shared";
 import { isBluetoothDevice, isBluetoothDeviceType, isMacAddress, launchProcess } from "./utils.ts";
 
 export const connectBluetooth = async (macAddress: MacAddress): Promise<void> => {
@@ -45,18 +51,42 @@ const DEFAULT_VALUES = mapObject(FIELD_META, ([field, { defaultValue }]) =>
 
 const CLI_FIELD_TO_FIELD = mapObject(FIELD_META, ([field, { cliField }]) => [cliField, field]);
 
-export const getBluetoothList = async (): Promise<readonly BluetoothDevice[]> =>
-	(
-		await Promise.all(
-			(await launchProcess("bluetoothctl", ["devices"])).stdout.split("\n").map((line) => {
-				const [, macAddress, deviceName] =
-					line.match(/^Device ((?:[0-9a-f]{2}:){5}[0-9a-f]{2}) (.*)$/i) || [];
+let scan: Promise<void> | undefined;
+let scanError: unknown;
 
-				if (!isMacAddress(macAddress)) return;
+const ensureScanning = () => {
+	if (scan) return;
 
-				return (
-					launchProcess("bluetoothctl", ["info", macAddress])
-						.then((res) => ({
+	scan = launchProcess("bluetoothctl", ["--timeout", "15", "scan", "on"])
+		.then(({ stdout, stderr }) => {
+			if (!/^Discovery started\s*$/m.test(stdout))
+				throw new Error(`Bluetooth discovery did not start: ${(stderr || stdout).trim()}`);
+			scanError = undefined;
+		})
+		.catch((e) => {
+			scanError = e;
+			throw e;
+		})
+		.finally(() => {
+			scan = undefined;
+		});
+	return scan;
+};
+
+export const getBluetoothList = async (): Promise<BluetoothListInfo> => {
+	ensureScanning()?.catch(() => {});
+
+	return Promise.all(
+		(await launchProcess("bluetoothctl", ["devices"])).stdout.split("\n").map((line) => {
+			const [, macAddress, deviceName] =
+				line.match(/^Device ((?:[0-9a-f]{2}:){5}[0-9a-f]{2}) (.*)$/i) || [];
+
+			if (!isMacAddress(macAddress)) return;
+
+			return (
+				launchProcess("bluetoothctl", ["info", macAddress])
+					.then((res) => {
+						return {
 							...DEFAULT_VALUES,
 							mac: macAddress,
 							name: deviceName ?? "",
@@ -73,10 +103,14 @@ export const getBluetoothList = async (): Promise<readonly BluetoothDevice[]> =>
 									return [field, value];
 								}
 							),
-						}))
-						// fallback to empty so we don't lose everything over a single failed call, the filter will pick it up
-						.catch(() => ({}))
-				);
-			})
-		)
-	).filter(isBluetoothDevice);
+						};
+					})
+					// fallback to empty so we don't lose everything over a single failed call, the filter will pick it up
+					.catch(() => ({}))
+			);
+		})
+	).then(async (unfiltered) => {
+		const devices = unfiltered.filter(isBluetoothDevice);
+		return scanError ? { devices, errorType: "SCAN", error: scanError } : { devices };
+	});
+};

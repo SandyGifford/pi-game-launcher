@@ -112,3 +112,18 @@ export type BluetoothDevice = {
 	readonly connected: boolean;
 	readonly mac: MacAddress;
 };
+
+export type BluetoothListError = "SCAN";
+
+export type BluetoothListInfo = {
+	readonly devices: readonly BluetoothDevice[];
+} & (
+	| {
+			readonly errorType: BluetoothListError;
+			readonly error: unknown;
+	  }
+	| {
+			readonly errorType?: never;
+			readonly error?: never;
+	  }
+);

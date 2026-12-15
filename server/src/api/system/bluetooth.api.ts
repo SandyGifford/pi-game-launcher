@@ -8,7 +8,11 @@ const logger = loggerForComponent({ component: "bluetooth-api" });
 export const bluetoothApi = express();
 
 bluetoothApi.get("/list", (_req, res) =>
-	logger.doOrLog("list", async () => res.send(await getBluetoothList()))
+	logger.doOrLog("list", async () => {
+		const { error, errorType, devices } = await getBluetoothList();
+		if (error) logger.error({ err: error }, `Bluetooth ${errorType} error`);
+		res.send(devices);
+	})
 );
 
 bluetoothApi.post("/connect", express.json(), (req, res) =>

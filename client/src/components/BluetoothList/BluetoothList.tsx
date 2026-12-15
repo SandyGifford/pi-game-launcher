@@ -29,7 +29,7 @@ export const BluetoothList: FC<BluetoothListProps> = memo(({ className }) => {
 		queryFn: getBluetoothList,
 		refetchOnMount: true,
 		refetchOnWindowFocus: true,
-		refetchInterval: 10000,
+		refetchInterval: 2000,
 	});
 
 	const { trusted, untrusted } = useMemo(() => {
