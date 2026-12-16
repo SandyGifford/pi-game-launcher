@@ -20,7 +20,7 @@ export type Logger = pino.Logger & {
 };
 
 export const pl = pino(
-	{},
+	process.env.NODE_ENV === "development" ? { level: "error" } : {},
 	process.env.NODE_ENV === "development" ? pinoPretty({ colorize: true }) : undefined
 );
 
