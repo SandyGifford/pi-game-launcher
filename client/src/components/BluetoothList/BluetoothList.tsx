@@ -74,12 +74,14 @@ export const BluetoothList: FC<BluetoothListProps> = memo(({ className }) => {
 
 	return (
 		<div className={clsx("BluetoothList", className, classes.root)}>
+			<Collapse expanded={connection.isError}>
+				<Text role="alert" c="error">
+					Unable to connect to the Bluetooth device. Please try again.
+				</Text>
+			</Collapse>
 			<LoadingTitle order={5} loading={isFetching}>
 				Paired devices
 			</LoadingTitle>
-			<Collapse expanded={connection.isError}>
-				<p role="alert">Unable to connect to the Bluetooth device. Please try again.</p>
-			</Collapse>
 			{renderList("paired devices", trusted)}
 			<Title order={5}>Other devices</Title>
 			{renderList("devices", untrusted)}

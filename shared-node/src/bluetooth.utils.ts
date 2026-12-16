@@ -5,13 +5,54 @@ import {
 	type BluetoothListInfo,
 	type MacAddress,
 } from "@repo/shared";
-import { isBluetoothDevice, isBluetoothDeviceType, isMacAddress, launchProcess } from "./utils.ts";
+import {
+	isBluetoothDevice,
+	isBluetoothDeviceType,
+	isMacAddress,
+	launchProcess,
+	spawnChild,
+} from "./utils.ts";
+
+const PAIR_TIMEOUT_MS = 30_000;
+
+// One-shot `bluetoothctl pair` registers no agent, so BlueZ rejects the pairing request. An
+// interactive session with a default agent is needed, with passkey confirmations auto-accepted.
+export const pairBluetooth = async (macAddress: MacAddress): Promise<void> => {
+	const child = await spawnChild("bluetoothctl", [], { stdio: ["pipe", "pipe", "pipe"] });
+
+	await new Promise<void>((resolve, reject) => {
+		let output = "";
+		const finish = (error?: Error) => {
+			clearTimeout(timer);
+			child.stdin?.end("quit\n");
+			child.kill();
+			if (error) reject(error);
+			else resolve();
+		};
+		const timer = setTimeout(
+			() => finish(new Error(`Timed out pairing with ${macAddress}`)),
+			PAIR_TIMEOUT_MS
+		);
+		const onData = (chunk: string) => {
+			output += chunk;
+			if (/\[agent\].*\(yes\/no\)/i.test(chunk)) child.stdin?.write("yes\n");
+			if (/Pairing successful|AlreadyExists/i.test(output)) finish();
+			else if (/Failed to pair/i.test(output))
+				finish(new Error(`Failed to pair with ${macAddress}:\n${output.trim()}`));
+		};
+
+		child.stdout?.setEncoding("utf8").on("data", onData);
+		child.stderr?.setEncoding("utf8").on("data", onData);
+		child.once("error", finish);
+		child.stdin?.write(`agent on\ndefault-agent\npair ${macAddress}\n`);
+	});
+};
 
 export const connectBluetooth = async (macAddress: MacAddress): Promise<void> => {
 	const { stdout } = await launchProcess("bluetoothctl", ["info", macAddress]);
 	const paired = /^\s*Paired:\s*yes\s*$/im.test(stdout);
 
-	if (!paired) await launchProcess("bluetoothctl", ["pair", macAddress]);
+	if (!paired) await pairBluetooth(macAddress);
 	await launchProcess("bluetoothctl", ["trust", macAddress]);
 	await launchProcess("bluetoothctl", ["connect", macAddress]);
 };

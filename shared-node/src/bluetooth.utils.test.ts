@@ -1,13 +1,36 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Utils from "./utils.ts";
 
-const { launchProcess } = vi.hoisted(() => ({ launchProcess: vi.fn() }));
+const { launchProcess, spawnChild } = vi.hoisted(() => ({
+	launchProcess: vi.fn(),
+	spawnChild: vi.fn(),
+}));
 vi.mock("./utils.ts", async (importOriginal) => ({
 	...(await importOriginal<typeof Utils>()),
 	launchProcess,
+	spawnChild,
 }));
 
+import { EventEmitter } from "node:events";
+import { PassThrough } from "node:stream";
 import { connectBluetooth, getBluetoothList } from "./bluetooth.utils.ts";
+
+const fakeBluetoothctl = (reply: string) => {
+	const stdin = new PassThrough();
+	const child = Object.assign(new EventEmitter(), {
+		stdin,
+		stdout: new PassThrough(),
+		stderr: new PassThrough(),
+		kill: vi.fn(),
+	});
+	const written: string[] = [];
+	stdin.on("data", (chunk: Buffer) => {
+		written.push(chunk.toString());
+		if (chunk.toString().includes("pair ")) setImmediate(() => child.stdout.write(reply));
+	});
+	spawnChild.mockResolvedValueOnce(child);
+	return written;
+};
 
 describe("Bluetooth", () => {
 	beforeEach(() => {
@@ -17,13 +40,15 @@ describe("Bluetooth", () => {
 	it("pairs an unpaired device, trusts it, and connects", async () => {
 		const macAddress = "12:34:56:78:9a:bc";
 		launchProcess.mockResolvedValueOnce({ stdout: "Device 12:34:56:78:9a:bc\n" });
+		const written = fakeBluetoothctl("[agent] Confirm passkey 1 (yes/no): \nPairing successful\n");
 
 		await connectBluetooth(macAddress);
 
+		expect(written.join("")).toContain(`pair ${macAddress}`);
+		expect(written.join("")).toContain("yes\n");
 		expect(launchProcess).toHaveBeenNthCalledWith(1, "bluetoothctl", ["info", macAddress]);
-		expect(launchProcess).toHaveBeenNthCalledWith(2, "bluetoothctl", ["pair", macAddress]);
-		expect(launchProcess).toHaveBeenNthCalledWith(3, "bluetoothctl", ["trust", macAddress]);
-		expect(launchProcess).toHaveBeenNthCalledWith(4, "bluetoothctl", ["connect", macAddress]);
+		expect(launchProcess).toHaveBeenNthCalledWith(2, "bluetoothctl", ["trust", macAddress]);
+		expect(launchProcess).toHaveBeenNthCalledWith(3, "bluetoothctl", ["connect", macAddress]);
 	});
 
 	it("does not re-pair an already paired device", async () => {
@@ -39,12 +64,11 @@ describe("Bluetooth", () => {
 
 	it("propagates pairing failures without trusting or connecting", async () => {
 		const macAddress = "12:34:56:78:9a:bc";
-		launchProcess
-			.mockResolvedValueOnce({ stdout: "Device 12:34:56:78:9a:bc\n" })
-			.mockRejectedValueOnce(new Error("pairing failed"));
+		launchProcess.mockResolvedValueOnce({ stdout: "Device 12:34:56:78:9a:bc\n" });
+		fakeBluetoothctl("Failed to pair: org.bluez.Error.AuthenticationFailed\n");
 
-		await expect(connectBluetooth(macAddress)).rejects.toThrow("pairing failed");
-		expect(launchProcess).toHaveBeenCalledTimes(2);
+		await expect(connectBluetooth(macAddress)).rejects.toThrow("Failed to pair");
+		expect(launchProcess).toHaveBeenCalledTimes(1);
 	});
 
 	it("returns devices without waiting for a shared scan, then starts another after it finishes", async () => {
@@ -59,7 +83,9 @@ describe("Bluetooth", () => {
 		const firstRequest = getBluetoothList();
 		const secondRequest = getBluetoothList();
 		const [first, second] = await Promise.all([firstRequest, secondRequest]);
-		expect(first.devices).toEqual([expect.objectContaining({ name: "Gamepad", type: "input-gaming" })]);
+		expect(first.devices).toEqual([
+			expect.objectContaining({ name: "Gamepad", type: "input-gaming" }),
+		]);
 		expect(second.devices).toEqual(first.devices);
 		expect(launchProcess.mock.calls.filter(([, args]) => args[0] === "--timeout")).toHaveLength(1);
 
@@ -85,7 +111,10 @@ describe("Bluetooth", () => {
 			expect(firstRequest.errorType).toBe("SCAN");
 			expect(firstRequest.error).toBeInstanceOf(Error);
 			if (failure === "discovery failure")
-				expect(firstRequest.error).toHaveProperty("message", expect.stringContaining("Failed to start discovery"));
+				expect(firstRequest.error).toHaveProperty(
+					"message",
+					expect.stringContaining("Failed to start discovery")
+				);
 			else expect(firstRequest.error).toHaveProperty("message", "scan failed");
 
 			await getBluetoothList();
