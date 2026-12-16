@@ -136,6 +136,19 @@ const control: MantineColorsTuple = [
 	"#0e0e12",
 ];
 
+const error: MantineColorsTuple = [
+	"#fff5f5",
+	"#ffe3e3",
+	"#ffc9c9",
+	"#ffa8a8",
+	"#ff8787",
+	"#ff6b6b",
+	"#fa5252",
+	"#f03e3e",
+	"#e03131",
+	"#c92a2a",
+];
+
 export const mantineTheme = createTheme({
 	fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
 	primaryColor: "pop",
@@ -145,6 +158,7 @@ export const mantineTheme = createTheme({
 		surface,
 		pop,
 		control,
+		error,
 	},
 	defaultRadius: "16px",
 	spacing: {

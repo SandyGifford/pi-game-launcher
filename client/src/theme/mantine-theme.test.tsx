@@ -1,4 +1,4 @@
-import { Button, MantineProvider } from "@mantine/core";
+import { Button, MantineProvider, Text } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { mantineTheme } from "./mantine-theme";
@@ -48,4 +48,29 @@ it("keeps subtle and loading buttons distinct from explicitly disabled buttons",
 	expect(buttons[0]).not.toContain("--button--background-");
 	expect(buttons[1]).not.toContain(buttonClasses.disabled);
 	expect(buttons[2]).toContain(buttonClasses.disabled);
+});
+
+it("includes an error color tuple", () => {
+	expect(mantineTheme.colors?.error).toEqual([
+		"#fff5f5",
+		"#ffe3e3",
+		"#ffc9c9",
+		"#ffa8a8",
+		"#ff8787",
+		"#ff6b6b",
+		"#fa5252",
+		"#f03e3e",
+		"#e03131",
+		"#c92a2a",
+	]);
+});
+
+it("uses the error tuple through Text's c prop", () => {
+	const html = renderToStaticMarkup(
+		<MantineProvider theme={mantineTheme} env="test">
+			<Text c="error">Unable to connect</Text>
+		</MantineProvider>
+	);
+
+	expect(html).toContain("color:var(--mantine-color-error-text)");
 });
