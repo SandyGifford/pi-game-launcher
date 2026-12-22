@@ -83,6 +83,7 @@ export const BluetoothList: FC<BluetoothListProps> = memo(({ className }) => {
 			<Checkbox
 				className={classes.showUnlikely}
 				label="Show unlikely devices"
+        size="xs"
 				checked={showUnlikely}
 				onChange={() => setShowUnlikely((v) => !v)}
 			/>
