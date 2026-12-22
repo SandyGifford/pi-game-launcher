@@ -105,7 +105,7 @@ export type BluetoothDeviceType =
 	| "video-display";
 
 export type BluetoothDevice = {
-	readonly name: string;
+	readonly name?: string;
 	readonly type: BluetoothDeviceType;
 	readonly paired: boolean;
 	readonly trusted: boolean;

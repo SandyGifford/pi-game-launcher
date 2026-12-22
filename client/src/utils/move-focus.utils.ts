@@ -3,8 +3,8 @@ import type React from "react";
 
 const AXIS_DEADZONE = 5;
 
-export const CLICKABLE_FOCUS_SELECTORS: readonly string[] = ["button"];
-export const INPUT_FOCUS_SELECTORS: readonly string[] = ["input", "textArea", "[contenteditable]"];
+export const CLICKABLE_FOCUS_SELECTORS: readonly string[] = ["button", "input[type='checkbox']"];
+export const INPUT_FOCUS_SELECTORS: readonly string[] = ["input:not([type='checkbox'])", "textArea", "[contenteditable]"];
 const FOCUSABLE_SELECTORS: readonly string[] = [
 	...CLICKABLE_FOCUS_SELECTORS,
 	...INPUT_FOCUS_SELECTORS,

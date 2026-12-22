@@ -11,10 +11,16 @@ const { connectBluetooth, getBluetoothList } = vi.hoisted(() => ({
 vi.mock("#api", () => ({ connectBluetooth, getBluetoothList }));
 vi.mock("@mantine/core", () => ({
 	Button: (props: ComponentProps<"button">) => <button {...props} />,
+	Checkbox: ({ label, ...props }: ComponentProps<"input"> & { readonly label: string }) => (
+		<label>
+			<input type="checkbox" {...props} />
+			{label}
+		</label>
+	),
 	Collapse: ({ children, expanded }: { children: ReactNode; expanded: boolean }) =>
 		expanded ? <div>{children}</div> : null,
 	Loader: () => null,
-	Text: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+	Text: ({ children, ...props }: ComponentProps<"span">) => <span {...props}>{children}</span>,
 	Title: ({ children }: { children: ReactNode }) => <h1>{children}</h1>,
 }));
 vi.mock("#consts", () => ({

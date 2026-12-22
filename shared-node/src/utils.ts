@@ -110,12 +110,12 @@ export const isMacAddress = (value: unknown): value is MacAddress =>
 export const isBluetoothDeviceType = filterFromArray<BluetoothDeviceType>(BLUETOOTH_DEVICE_TYPES);
 
 const BLUETOOTH_DEVICE_FIELDS: {
-	readonly [FIELD in keyof BluetoothDevice]: {
+	readonly [FIELD in keyof BluetoothDevice]-?: {
 		readonly validate: (value: unknown) => value is BluetoothDevice[FIELD];
 	};
 } = {
 	name: {
-		validate: (value) => typeof value === "string",
+		validate: (value) => value === undefined || typeof value === "string",
 	},
 	mac: {
 		validate: isMacAddress,

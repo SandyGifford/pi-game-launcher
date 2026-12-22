@@ -95,6 +95,24 @@ describe("Bluetooth", () => {
 		expect(launchProcess.mock.calls.filter(([, args]) => args[0] === "--timeout")).toHaveLength(2);
 	});
 
+	it("includes devices without a reported name", async () => {
+		launchProcess.mockImplementation((_command, args: string[]) => {
+			if (args[0] === "--timeout") return Promise.resolve({ stdout: "Discovery started\n" });
+			if (args[0] === "devices") return Promise.resolve({ stdout: "Device 12:34:56:78:9a:bc\n" });
+			return Promise.resolve({ stdout: "Device 12:34:56:78:9a:bc\n\tIcon: generic\n" });
+		});
+
+		const result = await getBluetoothList();
+
+		expect(result.devices).toEqual([
+			expect.objectContaining({
+				mac: "12:34:56:78:9a:bc",
+				name: undefined,
+				type: "generic",
+			}),
+		]);
+	});
+
 	it.each(["process failure", "discovery failure"])(
 		"reports a %s and retries on a later list request",
 		async (failure) => {

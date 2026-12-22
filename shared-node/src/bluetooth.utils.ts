@@ -120,7 +120,7 @@ export const getBluetoothList = async (): Promise<BluetoothListInfo> => {
 	return Promise.all(
 		(await launchProcess("bluetoothctl", ["devices"])).stdout.split("\n").map((line) => {
 			const [, macAddress, deviceName] =
-				line.match(/^Device ((?:[0-9a-f]{2}:){5}[0-9a-f]{2}) (.*)$/i) || [];
+				line.match(/^Device ((?:[0-9a-f]{2}:){5}[0-9a-f]{2})(?: (.*))?$/i) || [];
 
 			if (!isMacAddress(macAddress)) return;
 
@@ -130,7 +130,7 @@ export const getBluetoothList = async (): Promise<BluetoothListInfo> => {
 						return {
 							...DEFAULT_VALUES,
 							mac: macAddress,
-							name: deviceName ?? "",
+							name: deviceName || undefined,
 							...mapToObject(
 								(res.stdout.replace(/^.*?\n/, "").match(/^\s*(.+): (.+)$/gim) || []).map((line) =>
 									line.split(/:(.*)/).map((i) => i.trim())
