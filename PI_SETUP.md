@@ -166,7 +166,7 @@ Append the following to `~/.profile` to start labwc on tty1:
 
 ```sh
 if [ -t 0 ] && [ "$(tty)" = /dev/tty1 ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
-    exec labwc
+    labwc
 fi
 ```
 

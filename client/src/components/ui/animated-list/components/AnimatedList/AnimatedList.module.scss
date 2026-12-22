@@ -1,6 +1,8 @@
 @use "@styles/fn.scss";
 
 .root {
+  --mantine-color-disabled: transparent;
+
 	list-style: none;
 	margin: auto;
 	padding: 0;

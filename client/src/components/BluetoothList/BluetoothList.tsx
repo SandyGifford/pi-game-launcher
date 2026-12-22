@@ -37,25 +37,28 @@ export const BluetoothList: FC<BluetoothListProps> = memo(({ className }) => {
 		refetchInterval: 2000,
 	});
 
-	const { trusted, untrusted } = useMemo(() => {
-		const { trusted = [], untrusted = [] } = groupBy(data || [], ({ trusted, type, name }) => {
-			if (!showUnlikely && (type === "generic" || name === undefined)) return undefined;
-			return trusted ? "trusted" : "untrusted";
-		});
+	const { myDevices, nearbyDevices } = useMemo(() => {
+		const { myDevices = [], nearbyDevices = [] } = groupBy(
+			data || [],
+			({ trusted, connected, paired, type, name }) => {
+				if (!showUnlikely && (type === "generic" || name === undefined)) return undefined;
+				return trusted || connected || paired ? "myDevices" : "nearbyDevices";
+			}
+		);
 
 		return {
-			trusted: Object.freeze(trusted.toSorted(conectedCompareFn)),
-			untrusted: Object.freeze(untrusted.toSorted(conectedCompareFn)),
+			myDevices: Object.freeze(myDevices.toSorted(conectedCompareFn)),
+			nearbyDevices: Object.freeze(nearbyDevices.toSorted(conectedCompareFn)),
 		};
 	}, [data, showUnlikely]);
 
-	const renderList = (name: ReactNode, list: readonly BluetoothDevice[]) =>
+	const renderList = (list: readonly BluetoothDevice[], emptyMessage: ReactNode) =>
 		list.length ? (
 			<AnimatedList>
 				{list.map(({ name, mac, type, connected }) => (
 					<AnimatedListItem key={mac}>
 						<Button
-							className={classes.device}
+							className={clsx(classes.device, connected && classes["device--connected"])}
 							variant="subtle"
 							disabled={connected || connection.isPending}
 							onClick={() => connection.mutate(mac)}
@@ -75,7 +78,7 @@ export const BluetoothList: FC<BluetoothListProps> = memo(({ className }) => {
 				))}
 			</AnimatedList>
 		) : (
-			<Text size="xs">There are no {name} available</Text>
+			<Text size="xs">{emptyMessage}</Text>
 		);
 
 	return (
@@ -83,7 +86,7 @@ export const BluetoothList: FC<BluetoothListProps> = memo(({ className }) => {
 			<Checkbox
 				className={classes.showUnlikely}
 				label="Show unlikely devices"
-        size="xs"
+				size="xs"
 				checked={showUnlikely}
 				onChange={() => setShowUnlikely((v) => !v)}
 			/>
@@ -93,11 +96,11 @@ export const BluetoothList: FC<BluetoothListProps> = memo(({ className }) => {
 				</Text>
 			</Collapse>
 			<LoadingTitle order={5} loading={isFetching}>
-				Paired devices
+				My devices
 			</LoadingTitle>
-			{renderList("paired devices", trusted)}
+			{renderList(myDevices, "You haven't connected any devices yet")}
 			<Title order={5}>Other devices</Title>
-			{renderList("devices", untrusted)}
+			{renderList(nearbyDevices, "No nearby devices")}
 		</div>
 	);
 });

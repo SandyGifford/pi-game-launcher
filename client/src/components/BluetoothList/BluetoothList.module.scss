@@ -9,6 +9,23 @@
 	align-items: center;
 	gap: fn.spacing();
 	padding: fn.spacing();
+
+	&--connected {
+		&#{&}#{&} {
+			color: var(--button-color);
+			opacity: 1;
+
+			background-image: linear-gradient(
+				to right,
+				transparent 0%,
+				transparent 35%,
+				var(--mantine-color-pop-9) 90%,
+				var(--mantine-color-pop-9) 100%
+			);
+
+			background-repeat: no-repeat;
+		}
+	}
 }
 
 .icon {
