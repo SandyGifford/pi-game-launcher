@@ -46,8 +46,6 @@ ESLint enforces these boundaries.
 3. Writes the built commit to `.built-sha` (gitignored).
 4. `npm run pm2:start` (start or reload).
 
-If the update fails, the error is logged and the current build still starts.
-
 ## Configuration
 
 Defaults live in `.env.defaults`. Put local overrides in `.env` (gitignored).

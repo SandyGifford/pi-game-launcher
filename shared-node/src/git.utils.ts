@@ -15,7 +15,10 @@ export class GitRepoGoneError extends GitError {
 	}
 }
 
-export const gitFetch = () => launchProcess("git", ["fetch"]);
+const GIT_NETWORK_TIMEOUT_MS = 15_000;
+
+export const gitFetch = () =>
+	launchProcess("git", ["fetch"], { signal: AbortSignal.timeout(GIT_NETWORK_TIMEOUT_MS) });
 export const gitIsBehind = async () => {
 	await gitFetch();
 	const { stdout } = await launchProcess("git", ["status", "-sb"]);
@@ -34,7 +37,7 @@ export const getHeadSha = async () =>
 	(await launchProcess("git", ["rev-parse", "HEAD"])).stdout.trim();
 export const gitPull = async () => {
 	await gitFetch();
-	return launchProcess("git", ["pull"]);
+	return launchProcess("git", ["pull"], { signal: AbortSignal.timeout(GIT_NETWORK_TIMEOUT_MS) });
 };
 
 export const updateFromGit = async (): Promise<boolean> => {

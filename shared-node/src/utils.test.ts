@@ -28,4 +28,12 @@ describe("launchProcess", () => {
 			])
 		).rejects.toThrow(/failed with exit code 7:\nfailed/);
 	});
+
+	it("terminates a command when its timeout expires", async () => {
+		await expect(
+			launchProcess(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
+				signal: AbortSignal.timeout(100),
+			})
+		).rejects.toThrow();
+	});
 });

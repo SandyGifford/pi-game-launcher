@@ -5,16 +5,18 @@
 This repository was designed with a Raspberry Pi 5 in mind; any Linux distro with
 [these installs](#installs) should work, but this guide is written specifically for Pi OS.
 
+Examples assume the user is `launcher` and the checkout is at `/home/launcher/pi-game-launcher`.
+
 ## Installs
 
-|                | description                             |                                |
-| -------------: | :-------------------------------------- | :----------------------------- |
-|        `nmcli` | Wifi management                         | [guide](#wi-fi-permissions)    |
-| `bluetoothctl` | Bluetooth management                    |                                |
-|   `node`/`npm` | Package management/backend environment  | [guide](#nodejs)               |
-|       Chromium | Frontend environment                    | [guide](#chromium-and-labwc)   |
-|        `labwc` | Wayland compositor for running Chromium | [guide](#chromium-and-labwc)   |
-|          `git` | Version control                         | [guide](#git-and-the-launcher) |
+|                | description                                   |                                |
+| -------------: | :-------------------------------------------- | :----------------------------- |
+|        `nmcli` | Wifi management                               | [guide](#wi-fi-permissions)    |
+| `bluetoothctl` | Bluetooth management                          |                                |
+|   `node`/`npm` | Package management/backend environment        | [guide](#nodejs)               |
+|       Chromium | Frontend environment                          | [guide](#chromium-and-labwc)   |
+|        `labwc` | Wayland compositor for running Chromium       | [guide](#chromium-and-labwc)   |
+|          `git` | Version control                               | [guide](#git-and-the-launcher) |
 
 ## Node.js
 
@@ -29,7 +31,7 @@ npm --version
 
 ## Chromium and labwc
 
-Check to see if Chromium and labwc are installed and install them if not: needed:
+Check that Chromium and labwc are installed:
 
 ```sh
 command -v chromium
@@ -37,19 +39,29 @@ command -v labwc
 sudo apt install chromium labwc
 ```
 
-Use a Wayland session with labwc as the desktop compositor. You can use the following
-`~/.config/labwc/autostart` to open the launcher in Chromium's kiosk mode when labwc starts:
+Create `~/.config/labwc/autostart`:
 
 ```sh
-set -- "${PGL_KIOSK_URL:-http://localhost:3000}" --ozone-platform=wayland
-if [ "${PGL_KIOSK:-1}" != 0 ]; then
-    set -- --kiosk "$@"
-fi
-chromium "$@" &
+#!/bin/sh
+
+url="${PGL_KIOSK_URL:-http://localhost:3000}"
+
+(
+    while ! curl --fail --silent --output /dev/null --connect-timeout 2 --max-time 3 "$url"; do
+        echo "Waiting for launcher at $url" >&2
+        sleep 2
+    done
+
+    set -- "$url" --ozone-platform=wayland
+    if [ "${PGL_KIOSK:-1}" != 0 ]; then
+        set -- --kiosk "$@"
+    fi
+    exec chromium "$@"
+) &
 ```
 
-Set `PGL_KIOSK_URL` to override the launcher URL. Set `PGL_KIOSK=0` to disable kiosk mode and allow
-Chromium DevTools.
+Make it executable with `chmod +x ~/.config/labwc/autostart`. Set `PGL_KIOSK_URL` to override the
+launcher URL or `PGL_KIOSK=0` to disable kiosk mode and allow Chromium DevTools.
 
 For development, run `npm run dev`, then start labwc from a separate console with:
 
@@ -70,9 +82,8 @@ systemctl is-active NetworkManager
 ```
 
 NetworkManager needs to be active; configuring it alongside another network manager is outside of
-the scope of these notes. For a server running as `launcher`, create
-`/etc/polkit-1/rules.d/49-pi-game-launcher-network-control.rules` as root with the following
-contents. Replace `launcher` with the actual server user if different:
+the scope of these notes. Create `/etc/polkit-1/rules.d/49-pi-game-launcher-network-control.rules`
+as root with the following contents:
 
 ```js
 polkit.addRule(function (action, subject) {
@@ -117,4 +128,54 @@ npm run start
 ```
 
 Open `http://localhost:3000` in Chromium. Run the server as the same user named in the Wi-Fi rule
-below. See the [project README](README.md) for development commands and configuration.
+above. See the [project README](README.md) for development commands and configuration.
+
+## Starting on boot
+
+The following configuration starts the launcher on boot.
+
+Create `/etc/systemd/system/pi-game-launcher.service`:
+
+```ini
+[Unit]
+Description=Pi Game Launcher Startup
+
+[Service]
+Type=oneshot
+User=launcher
+WorkingDirectory=/home/launcher/pi-game-launcher
+ExecStart=/bin/bash -lc 'source /home/launcher/.nvm/nvm.sh && nvm use 26 && npm run startup'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+```
+
+This example uses nvm. If Node is installed another way, adjust `ExecStart` so that `node` and `npm`
+are available to the service. Build the launcher before enabling the service.
+
+Create `/etc/systemd/system/getty@tty1.service.d/autologin.conf`:
+
+```ini
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin launcher --noclear - ${TERM}
+```
+
+Append the following to `~/.profile` to start labwc on tty1:
+
+```sh
+if [ -t 0 ] && [ "$(tty)" = /dev/tty1 ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    exec labwc
+fi
+```
+
+Finally, reload the unit definitions and enable the server for the next boot:
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl enable pi-game-launcher.service
+```
+
+After a reboot, labwc waits for the server and opens Chromium. If it stays waiting, check
+`systemctl status pi-game-launcher.service` and `journalctl -u pi-game-launcher.service`.
