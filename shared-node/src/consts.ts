@@ -1,4 +1,4 @@
-import { arrayOfAll, type BluetoothDeviceType } from "@repo/shared";
+import { arrayOfAll, type BluetoothDeviceType, type LaunchableType } from "@repo/shared";
 import { resolve } from "node:path";
 
 export const ROOT_DIR = resolve(import.meta.dirname, "../../");
@@ -30,3 +30,5 @@ export const BLUETOOTH_DEVICE_TYPES = arrayOfAll<BluetoothDeviceType>()(
 	"unknown",
 	"video-display"
 );
+
+export const LAUNCHABLE_TYPES = arrayOfAll<LaunchableType>()("APP", "SHELL", "URL");

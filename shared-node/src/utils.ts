@@ -4,6 +4,7 @@ import {
 	typedKeys,
 	type BluetoothDevice,
 	type BluetoothDeviceType,
+	type LaunchableType,
 	type MacAddress,
 	type PrimitiveType,
 	type PrimitiveTypeMap,
@@ -11,7 +12,13 @@ import {
 import { spawn, type ChildProcess, type SpawnOptions } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
-import { BLUETOOTH_DEVICE_TYPES, BUILT_SHA_PATH, CLIENT_DIST_DIR, ROOT_DIR } from "./consts.ts";
+import {
+	BLUETOOTH_DEVICE_TYPES,
+	BUILT_SHA_PATH,
+	CLIENT_DIST_DIR,
+	LAUNCHABLE_TYPES,
+	ROOT_DIR,
+} from "./consts.ts";
 import { getHeadSha, updateFromGit } from "./git.utils.ts";
 import { updateFromNpm } from "./npm.utils.ts";
 
@@ -143,3 +150,5 @@ export const isBluetoothDevice = (value: unknown): value is BluetoothDevice =>
 		// @ts-expect-error
 		return validate(key in value ? value[key] : undefined);
 	});
+
+export const isLaunchableType = filterFromArray<LaunchableType>(LAUNCHABLE_TYPES);

@@ -1,6 +1,7 @@
+import { getEnvironmentValue } from "@repo/shared-node";
 import { app } from "./app.ts";
 
-const port = Number(process.env["PORT"] ?? 3000);
+const port = getEnvironmentValue("PORT", "number");
 
 /* const server =  */ app.listen(port, () => {
 	console.log(`Server listening on port ${port}`);

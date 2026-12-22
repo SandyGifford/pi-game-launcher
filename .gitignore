@@ -15,6 +15,12 @@ coverage/
 # Environment variables (.env holds local overrides)
 .env
 
+# Developer additions
+launchables.json
+server/static/icons/local/*
+server/shell-scripts/local/*
+!.gitkeep
+
 # OS files
 .DS_Store
 *.tsbuildinfo
