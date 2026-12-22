@@ -11,7 +11,7 @@ Examples assume the user is `launcher` and the checkout is at `/home/launcher/pi
 
 |                | description                                   |                                |
 | -------------: | :-------------------------------------------- | :----------------------------- |
-|        `nmcli` | Wifi management                               | [guide](#wi-fi-permissions)    |
+|        `nmcli` | Wifi management                               | [guide](#permissions)          |
 | `bluetoothctl` | Bluetooth management                          |                                |
 |   `node`/`npm` | Package management/backend environment        | [guide](#nodejs)               |
 |       Chromium | Frontend environment                          | [guide](#chromium-and-labwc)   |
@@ -71,7 +71,7 @@ PGL_KIOSK=0 PGL_KIOSK_URL=http://localhost:5173 labwc
 
 Use the URL printed by Vite if port 5173 is already in use.
 
-## Wi-Fi permissions
+## Permissions
 
 The launcher uses NetworkManager's `nmcli` to connect to Wi-Fi. Install NetworkManager and polkit if
 they are not already installed:
@@ -82,8 +82,7 @@ systemctl is-active NetworkManager
 ```
 
 NetworkManager needs to be active; configuring it alongside another network manager is outside of
-the scope of these notes. Create `/etc/polkit-1/rules.d/49-pi-game-launcher-network-control.rules`
-as root with the following contents:
+the scope of these notes. Create `/etc/polkit-1/rules.d/49-pi-game-launcher.rules` as root:
 
 ```js
 polkit.addRule(function (action, subject) {
@@ -91,7 +90,11 @@ polkit.addRule(function (action, subject) {
 		subject.user === "launcher" &&
 		(action.id === "org.freedesktop.NetworkManager.network-control" ||
 			action.id === "org.freedesktop.NetworkManager.wifi.scan" ||
-			action.id === "org.freedesktop.NetworkManager.settings.modify.system")
+			action.id === "org.freedesktop.NetworkManager.settings.modify.system" ||
+			action.id === "org.freedesktop.login1.power-off" ||
+			action.id === "org.freedesktop.login1.power-off-multiple-sessions" ||
+			action.id === "org.freedesktop.login1.reboot" ||
+			action.id === "org.freedesktop.login1.reboot-multiple-sessions")
 	) {
 		return polkit.Result.YES;
 	}
@@ -101,8 +104,8 @@ polkit.addRule(function (action, subject) {
 > ### CAREFUL
 >
 > These permissions apply to **all processes** running as that user, not just the launcher. They
-> allow Wi-Fi scans, control of network connections, and modification of system-wide connection
-> profiles, not only Wi-Fi. It does not restrict the rule to the launcher!
+> allow Wi-Fi scans, control of network connections, modification of system-wide connection
+> profiles, and shutdown and restart.
 
 Check the effective permissions from a shell running as the server user:
 
@@ -127,7 +130,7 @@ npm run build
 npm run start
 ```
 
-Open `http://localhost:3000` in Chromium. Run the server as the same user named in the Wi-Fi rule
+Open `http://localhost:3000` in Chromium. Run the server as the same user named in the polkit rule
 above. See the [project README](README.md) for development commands and configuration.
 
 ## Starting on boot
