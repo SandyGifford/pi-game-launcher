@@ -41,15 +41,20 @@ Use a Wayland session with labwc as the desktop compositor. You can use the foll
 `~/.config/labwc/autostart` to open the launcher in Chromium's kiosk mode when labwc starts:
 
 ```sh
-chromium --kiosk "${PGL_KIOSK_URL:-http://localhost:3000}" --ozone-platform=wayland &
+set -- "${PGL_KIOSK_URL:-http://localhost:3000}" --ozone-platform=wayland
+if [ "${PGL_KIOSK:-1}" != 0 ]; then
+    set -- --kiosk "$@"
+ 
+chromium "$@" &
 ```
 
-Set `PGL_KIOSK_URL` to override the launcher URL.
+Set `PGL_KIOSK_URL` to override the launcher URL. Set `PGL_KIOSK=0` to disable kiosk mode and allow
+Chromium DevTools.
 
 For development, run `npm run dev`, then start labwc from a separate console with:
 
 ```sh
-PGL_KIOSK_URL=http://localhost:5173 labwc
+PGL_KIOSK=0 PGL_KIOSK_URL=http://localhost:5173 labwc
 ```
 
 Use the URL printed by Vite if port 5173 is already in use.
