@@ -44,7 +44,7 @@ Use a Wayland session with labwc as the desktop compositor. You can use the foll
 set -- "${PGL_KIOSK_URL:-http://localhost:3000}" --ozone-platform=wayland
 if [ "${PGL_KIOSK:-1}" != 0 ]; then
     set -- --kiosk "$@"
- 
+fi
 chromium "$@" &
 ```
 
